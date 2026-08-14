@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Equations &amp; Inequalities in One Variable — SMA Progresif Bumi Shalawat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-cream:#FFFBF0;
+  --panel:#FFFFFF;
+  --green-deep:#0B5D4F;
+  --green-mid:#12836D;
+  --green-pale:#E4F5EF;
+  --gold:#FFC93C;
+  --gold-deep:#E39400;
+  --gold-pale:#FFF3D6;
+  --coral:#E45A3F;
+  --coral-pale:#FFE7E1;
+  --coral-ink:#A83A24;
+  --teal:#3AAFA9;
+  --ink:#163832;
+  --ink-soft:#4A655E;
+  --line:#E4DCC4;
+  --radius:20px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg-cream);
+  color:var(--ink);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+em{font-style:italic;}
+
+/* ---------- ambient background ---------- */
+.bg-glow{
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255,201,60,0.26), transparent 42%),
+    radial-gradient(circle at 90% 18%, rgba(58,175,169,0.20), transparent 44%),
+    radial-gradient(circle at 50% 98%, rgba(228,90,63,0.13), transparent 46%);
+}
+.bg-grid{
+  position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.35;
+  background-image:linear-gradient(rgba(11,93,79,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(11,93,79,.05) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 20%, transparent 78%);
+          mask-image:radial-gradient(circle at 50% 50%, #000 20%, transparent 78%);
+}
+
+/* ---------- deck shell ---------- */
+#deck{position:relative; width:100vw; height:100vh; z-index:1;}
+.slide{
+  position:absolute; inset:0;
+  display:block;
+  padding:58px 78px 84px;
+  overflow-y:auto; overflow-x:hidden;
+  opacity:0; visibility:hidden;
+  transform:translateY(26px) scale(.985);
+  transition:opacity .5s ease, transform .5s ease, visibility .5s;
+}
+.slide.active{opacity:1; visibility:visible; transform:none;}
+.slide-inner{width:100%; max-width:1160px; min-height:100%; margin:0 auto; display:flex; flex-direction:column; justify-content:center; position:relative;}
+.center{align-items:center; text-align:center;}
+
+/* ---------- typography ---------- */
+.eyebrow{
+  display:inline-flex; align-items:center; gap:9px; align-self:flex-start;
+  font-size:12px; font-weight:700; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--green-mid); margin-bottom:14px;
+}
+.center .eyebrow{align-self:center;}
+.eyebrow::before{content:''; width:22px; height:2px; background:var(--gold-deep); border-radius:2px;}
+.section-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(26px,3.4vw,40px); font-weight:700; color:var(--ink); line-height:1.12; margin-bottom:8px;
+}
+.subtitle-id{
+  font-size:15px; color:var(--ink-soft); font-weight:500; font-style:italic; margin-bottom:14px;
+}
+.lede{font-size:17px; color:var(--ink-soft); line-height:1.65; max-width:760px;}
+.center .lede{margin-left:auto; margin-right:auto;}
+.small{font-size:14.5px;}
+
+/* ---------- chrome ---------- */
+#progress-track{position:fixed; top:0; left:0; height:4px; width:100%; background:rgba(11,93,79,.08); z-index:60;}
+#progress-bar{height:100%; width:0%; background:linear-gradient(90deg,var(--green-mid),var(--gold)); transition:width .4s ease;}
+#nav-dots{position:fixed; right:20px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:8px; z-index:60;}
+.dot{width:7px; height:7px; border-radius:50%; background:rgba(22,56,50,.18); cursor:pointer; transition:all .3s; border:none; padding:0;}
+.dot.active{background:var(--green-deep); height:20px; border-radius:4px;}
+.dot:hover{background:var(--gold-deep);}
+#bottom-bar{position:fixed; bottom:16px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:14px; z-index:60; font-size:13px; color:var(--ink-soft); font-weight:600;}
+.ctrl-btn{
+  width:40px; height:40px; border-radius:50%; border:1.5px solid var(--line);
+  background:var(--panel); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .2s; box-shadow:0 2px 8px rgba(22,56,50,.06);
+}
+.ctrl-btn:hover{border-color:var(--green-mid); transform:translateY(-2px); box-shadow:0 6px 14px rgba(22,56,50,.12);}
+.ctrl-btn svg{width:17px; height:17px; stroke:var(--ink); fill:none;}
+#slide-count{min-width:58px; text-align:center;}
+#top-right{position:fixed; top:16px; right:20px; z-index:60; display:flex; gap:8px; align-items:center;}
+#lang-btn{
+  height:40px; padding:0 16px; border-radius:999px; border:1.5px solid var(--line); background:var(--panel);
+  font-family:'Inter',sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.06em; color:var(--green-deep);
+  cursor:pointer; transition:all .2s; box-shadow:0 2px 8px rgba(22,56,50,.06);
+}
+#lang-btn:hover{border-color:var(--green-mid); transform:translateY(-2px);}
+:focus-visible{outline:3px solid var(--gold-deep); outline-offset:3px;}
+
+/* ---------- shared blocks ---------- */
+.panel{background:var(--panel); border-radius:var(--radius); border:1.5px solid var(--line); box-shadow:0 8px 26px rgba(22,56,50,.05); padding:24px 26px;}
+.panel h4{font-size:15px; font-weight:700; color:var(--green-deep); margin-bottom:9px; letter-spacing:.01em;}
+.panel p{font-size:15px; color:var(--ink-soft); line-height:1.7;}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:38px; align-items:start; width:100%;}
+.two-col.tight{gap:28px;}
+.form-badge{
+  display:inline-block; padding:5px 13px; border-radius:8px; font-size:12px; font-weight:700;
+  background:var(--coral-pale); color:var(--coral-ink); margin-bottom:12px; letter-spacing:.04em; text-transform:uppercase;
+}
+.form-badge.green{background:var(--green-pale); color:var(--green-deep);}
+.eq-box{
+  font-family:'JetBrains Mono',monospace; font-size:clamp(19px,2.2vw,25px); font-weight:700; color:var(--green-deep);
+  background:var(--green-pale); padding:14px 24px; border-radius:13px; display:inline-block; margin:10px 0 4px;
+  border:1.5px solid rgba(18,131,109,.18);
+}
+.steps{display:flex; flex-direction:column; gap:8px; margin-top:14px;}
+.step-row{
+  display:flex; align-items:center; gap:12px; font-family:'JetBrains Mono',monospace; font-size:15px;
+  padding:10px 14px; border-radius:10px; background:#FCFAF2; border:1px solid var(--line); color:var(--ink);
+  opacity:0; transform:translateX(-14px);
+}
+.slide.active .step-row{animation:slideIn .45s ease forwards;}
+.step-row:nth-child(1){animation-delay:.10s}
+.step-row:nth-child(2){animation-delay:.22s}
+.step-row:nth-child(3){animation-delay:.34s}
+.step-row:nth-child(4){animation-delay:.46s}
+.step-row:nth-child(5){animation-delay:.58s}
+.step-row.good{background:var(--green-pale); border-color:var(--green-mid);}
+.step-row .why{margin-left:auto; font-family:'Inter',sans-serif; font-size:12.5px; color:var(--ink-soft); font-weight:600; text-align:right;}
+@keyframes slideIn{to{opacity:1; transform:none;}}
+.step-num{
+  width:23px; height:23px; border-radius:50%; background:var(--teal); color:#fff; font-size:11.5px;
+  display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif; font-weight:700; flex:none;
+}
+.step-row.good .step-num{background:var(--gold-deep);}
+.btn{
+  padding:10px 18px; border-radius:10px; border:none; cursor:pointer; font-weight:700; font-size:13.5px;
+  background:var(--green-deep); color:#fff; transition:all .18s; font-family:'Inter',sans-serif;
+}
+.btn:hover{background:var(--green-mid); transform:translateY(-2px);}
+.btn.secondary{background:#fff; color:var(--ink); border:1.5px solid var(--line);}
+.btn.secondary:hover{background:#fff; border-color:var(--green-mid);}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+.controls{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; justify-content:center;}
+
+/* ---------- slide 1 title ---------- */
+.bismillah{font-family:'Amiri',serif; direction:rtl; font-size:clamp(30px,4vw,42px); color:var(--green-deep); margin-bottom:20px;}
+.title-main{font-family:'Space Grotesk',sans-serif; font-size:clamp(34px,5.6vw,62px); font-weight:700; line-height:1.06; max-width:900px;}
+.title-main span{color:var(--green-mid);}
+.title-sub{margin-top:14px; font-size:16px; color:var(--ink-soft); font-weight:500;}
+.reveal{opacity:0;}
+.slide.active .reveal{animation:riseIn .8s ease forwards;}
+.slide.active .d1{animation-delay:.15s} .slide.active .d2{animation-delay:.35s}
+.slide.active .d3{animation-delay:.55s} .slide.active .d4{animation-delay:.75s}
+.slide.active .d5{animation-delay:.95s}
+@keyframes riseIn{from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:none;}}
+.scale-hero{margin-top:32px; width:min(330px,72vw);}
+.slide.active .hero-beam{animation:beamSettle 3.6s ease-in-out infinite;}
+.hero-beam{transform-origin:170px 62px;}
+@keyframes beamSettle{0%,100%{transform:rotate(-1.1deg);} 50%{transform:rotate(1.1deg);}}
+.chip-row{display:flex; gap:10px; margin-top:28px; flex-wrap:wrap; justify-content:center;}
+.chip{padding:7px 15px; border-radius:999px; font-size:12.5px; font-weight:700; font-family:'JetBrains Mono',monospace;
+  background:var(--green-pale); color:var(--green-deep); border:1px solid rgba(11,93,79,.15);}
+.chip.c2{background:var(--coral-pale); color:var(--coral-ink); border-color:rgba(228,90,63,.25);}
+.chip.c3{background:var(--gold-pale); color:#8A5B00; border-color:rgba(227,148,0,.3); font-family:'Inter',sans-serif;}
+
+/* ---------- slide 2 quran ---------- */
+#slide-2 .slide-inner{display:grid; grid-template-columns:1.05fr 1fr; gap:44px; align-items:center;}
+.quran-card{background:linear-gradient(158deg,var(--green-deep),var(--green-mid)); border-radius:var(--radius); padding:38px 34px; color:#fff; position:relative; overflow:hidden;}
+.quran-card::before{content:''; position:absolute; inset:0; opacity:.13; background-image:radial-gradient(circle,#fff 1.4px,transparent 1.4px); background-size:20px 20px;}
+.quran-card > *{position:relative;}
+.surah-tag{font-size:11.5px; letter-spacing:.15em; text-transform:uppercase; font-weight:700; color:var(--gold); margin-bottom:16px;}
+.ayat-arabic{font-family:'Amiri',serif; direction:rtl; font-size:clamp(24px,2.6vw,32px); line-height:2.1; margin-bottom:18px;}
+.ayat-tr{font-size:15px; line-height:1.75; color:#EAF6F1; font-style:italic;}
+
+/* ---------- mind map ---------- */
+.map-svg{width:100%; max-width:1000px; margin:10px auto 0; display:block; overflow:visible;}
+.map-link{stroke:#CDBF95; stroke-width:2; fill:none; stroke-dasharray:220; stroke-dashoffset:220;}
+.slide.active .map-link{animation:drawLine .7s ease forwards;}
+@keyframes drawLine{to{stroke-dashoffset:0;}}
+.map-node{opacity:0; transform-box:fill-box; transform-origin:center;}
+.slide.active .map-node{animation:popIn .5s cubic-bezier(.34,1.56,.64,1) forwards;}
+@keyframes popIn{from{opacity:0; transform:scale(.65);} to{opacity:1; transform:scale(1);}}
+.map-node text{font-family:'Inter',sans-serif; font-weight:700; font-size:13px;}
+
+/* ---------- objectives ---------- */
+.obj-list{display:flex; flex-direction:column; gap:12px; margin-top:22px;}
+.obj-item{display:flex; align-items:flex-start; gap:14px; padding:16px 20px; background:var(--panel); border:1.5px solid var(--line); border-radius:14px; opacity:0; transform:translateX(-20px);}
+.slide.active .obj-item{animation:slideIn .5s ease forwards;}
+.obj-item:nth-child(1){animation-delay:.12s} .obj-item:nth-child(2){animation-delay:.26s}
+.obj-item:nth-child(3){animation-delay:.40s} .obj-item:nth-child(4){animation-delay:.54s}
+.obj-item:nth-child(5){animation-delay:.68s}
+.obj-check{width:28px; height:28px; border-radius:9px; background:var(--gold); flex:none; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:var(--ink);}
+.obj-item p{font-size:15.5px; font-weight:500; line-height:1.5;}
+.obj-item .gloss{display:block; font-size:13.5px; color:var(--ink-soft); font-style:italic; font-weight:400; margin-top:3px;}
+
+/* ---------- sorter (linear vs not) ---------- */
+.sort-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:18px;}
+.sort-item{display:flex; align-items:center; gap:12px; padding:12px 14px; border:1.5px solid var(--line); border-radius:13px; background:var(--panel); transition:all .25s;}
+.sort-item .expr{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:16px; flex:1;}
+.sort-item .pick{display:flex; gap:6px; flex:none;}
+.pick button{padding:7px 12px; border-radius:8px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-size:12px; font-weight:700; font-family:'Inter',sans-serif; transition:all .16s;}
+.pick button:hover{border-color:var(--green-mid);}
+.sort-item.ok{background:var(--green-pale); border-color:var(--green-mid);}
+.sort-item.no{background:var(--coral-pale); border-color:var(--coral);}
+.sort-item .reason{flex-basis:100%; font-size:12.5px; color:var(--ink-soft); font-weight:600; display:none;}
+.sort-item.done{flex-wrap:wrap;}
+.sort-item.done .pick{display:none;}
+.sort-item.done .reason{display:block;}
+
+/* ---------- balance scale ---------- */
+.scale-stage{display:flex; flex-direction:column; align-items:center; gap:12px;}
+.scale-svg{width:100%; max-width:430px;}
+#beamSim{transform-origin:210px 70px; transition:transform .55s cubic-bezier(.4,0,.2,1);}
+.sim-eq{font-family:'JetBrains Mono',monospace; font-size:21px; font-weight:700; text-align:center; min-height:28px; color:var(--ink);}
+.sim-note{font-size:13.5px; color:var(--ink-soft); text-align:center; min-height:38px; max-width:400px; line-height:1.5;}
+
+/* ---------- solver trainer ---------- */
+.trainer{width:100%; max-width:820px; margin:14px auto 0;}
+.trainer-eq{font-family:'JetBrains Mono',monospace; font-size:clamp(22px,3vw,30px); font-weight:700; color:var(--green-deep); text-align:center; padding:20px; background:var(--green-pale); border-radius:14px; border:1.5px solid rgba(18,131,109,.2);}
+.trainer-eq.pulse{animation:pulseEq .5s ease;}
+@keyframes pulseEq{0%{transform:scale(1);} 45%{transform:scale(1.045); background:#D6F0E6;} 100%{transform:scale(1);}}
+.trainer-opts{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:16px;}
+.t-opt{padding:14px 16px; border-radius:12px; border:1.5px solid var(--line); background:#fff; cursor:pointer;
+  font-family:'JetBrains Mono',monospace; font-size:14.5px; font-weight:700; text-align:left; transition:all .16s; color:var(--ink);}
+.t-opt:hover{border-color:var(--green-mid); transform:translateY(-2px);}
+.t-opt.ok{background:var(--green-pale); border-color:var(--green-mid); color:var(--green-deep);}
+.t-opt.no{background:var(--coral-pale); border-color:var(--coral); color:var(--coral-ink);}
+.trainer-fb{margin-top:14px; font-size:14.5px; font-weight:600; min-height:44px; line-height:1.55; text-align:center;}
+.trainer-trail{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; font-family:'JetBrains Mono',monospace; font-size:13px;}
+.trail-chip{padding:5px 11px; border-radius:999px; background:var(--gold-pale); color:#8A5B00; border:1px solid rgba(227,148,0,.3); font-weight:700;}
+
+/* ---------- special cases k-slider ---------- */
+.kbox{width:100%; max-width:620px; margin:16px auto 0; text-align:center;}
+.kbox .kres{font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:700; padding:14px; border-radius:12px; margin-top:14px; transition:all .3s;}
+.kres.one{background:var(--green-pale); color:var(--green-deep);}
+.kres.none{background:var(--coral-pale); color:var(--coral-ink);}
+.slider-row{display:flex; align-items:center; gap:14px; justify-content:center; margin-top:14px; flex-wrap:wrap;}
+input[type=range]{width:250px; accent-color:var(--green-deep);}
+
+/* ---------- number line ---------- */
+.numline-wrap{width:100%; max-width:640px; margin:6px auto 0;}
+.numline-svg{width:100%; height:auto;}
+.nl-badge{font-family:'JetBrains Mono',monospace; font-weight:700; padding:6px 14px; border-radius:8px; font-size:13.5px; transition:all .25s;}
+.nl-badge.true{background:var(--green-pale); color:var(--green-deep);}
+.nl-badge.false{background:var(--coral-pale); color:var(--coral-ink);}
+
+/* ---------- flip demo ---------- */
+.flip-demo{display:flex; gap:36px; align-items:center; justify-content:center; margin-top:22px; flex-wrap:wrap;}
+.flip-card{padding:20px 26px; border-radius:15px; background:#FCFAF2; border:1.5px solid var(--line); font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:700; min-width:180px;}
+.flip-card.res{background:var(--green-pale); color:var(--green-deep); border-color:var(--green-mid);}
+.mirror-anim{animation:mirrorFlip 3s ease-in-out infinite;}
+@keyframes mirrorFlip{0%,38%{transform:scaleX(1);} 50%,88%{transform:scaleX(-1);} 100%{transform:scaleX(1);}}
+
+/* ---------- tables ---------- */
+.wtable{width:100%; border-collapse:collapse; margin-top:16px; font-size:15px;}
+.wtable th{text-align:left; font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--green-mid); padding:9px 14px; border-bottom:2px solid var(--line);}
+.wtable td{padding:11px 14px; border-bottom:1px solid var(--line); color:var(--ink-soft);}
+.wtable td:first-child{color:var(--ink); font-weight:600;}
+.wtable td.sym{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--green-deep); font-size:17px;}
+.wtable tr{opacity:0;}
+.slide.active .wtable tbody tr{animation:riseIn .45s ease forwards;}
+.slide.active .wtable tbody tr:nth-child(1){animation-delay:.10s}
+.slide.active .wtable tbody tr:nth-child(2){animation-delay:.20s}
+.slide.active .wtable tbody tr:nth-child(3){animation-delay:.30s}
+.slide.active .wtable tbody tr:nth-child(4){animation-delay:.40s}
+.slide.active .wtable tbody tr:nth-child(5){animation-delay:.50s}
+.slide.active .wtable tbody tr:nth-child(6){animation-delay:.60s}
+.slide.active .wtable thead tr{opacity:1;}
+
+/* ---------- mistakes ---------- */
+.miss-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:20px;}
+.miss-card{border-radius:15px; padding:18px 18px; border:1.5px solid var(--line); background:var(--panel); opacity:0;}
+.slide.active .miss-card{animation:riseIn .5s ease forwards;}
+.slide.active .miss-card:nth-child(1){animation-delay:.10s}
+.slide.active .miss-card:nth-child(2){animation-delay:.22s}
+.slide.active .miss-card:nth-child(3){animation-delay:.34s}
+.slide.active .miss-card:nth-child(4){animation-delay:.46s}
+.slide.active .miss-card:nth-child(5){animation-delay:.58s}
+.slide.active .miss-card:nth-child(6){animation-delay:.70s}
+.miss-x{font-family:'JetBrains Mono',monospace; font-size:14.5px; font-weight:700; color:var(--coral-ink); background:var(--coral-pale); padding:7px 11px; border-radius:8px; display:block; width:-moz-fit-content; width:fit-content; max-width:100%; margin-bottom:7px;}
+.miss-x::before{content:'✗ ';}
+.miss-v{font-family:'JetBrains Mono',monospace; font-size:14.5px; font-weight:700; color:var(--green-deep); background:var(--green-pale); padding:7px 11px; border-radius:8px; display:block; width:-moz-fit-content; width:fit-content; max-width:100%; margin-bottom:10px;}
+.miss-v::before{content:'✓ ';}
+.miss-card p{font-size:13.5px; color:var(--ink-soft); line-height:1.6;}
+
+/* ---------- story ---------- */
+.story-card{background:linear-gradient(158deg,var(--gold-pale),#FFFDF6); border:1.5px solid var(--line); border-radius:var(--radius); padding:26px 30px;}
+.story-card p{font-size:16px; line-height:1.75; color:var(--ink);}
+
+/* ---------- quiz ---------- */
+.quiz-wrap{width:100%; max-width:850px; margin:0 auto; padding:0 6px; position:relative;}
+.quiz-head{display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:12px; flex-wrap:wrap;}
+.quiz-score{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13.5px; background:var(--gold); padding:7px 15px; border-radius:999px; color:var(--ink);}
+.quiz-progress{display:flex; gap:5px; margin-bottom:18px;}
+.quiz-progress span{flex:1; height:5px; border-radius:3px; background:var(--line); transition:background .3s;}
+.quiz-progress span.done{background:var(--green-mid);}
+.quiz-progress span.now{background:var(--gold-deep);}
+.quiz-q{font-size:20px; font-weight:700; margin-bottom:16px; font-family:'Space Grotesk',sans-serif;}
+.quiz-q .qmono{font-family:'JetBrains Mono',monospace;}
+.quiz-options{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.quiz-opt{padding:14px 16px; border-radius:12px; border:1.5px solid var(--line); background:#fff; cursor:pointer;
+  font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:600; text-align:left; transition:all .16s; color:var(--ink);}
+.quiz-opt:hover{border-color:var(--green-mid); transform:translateY(-2px);}
+.quiz-opt.correct{background:var(--green-pale); border-color:var(--green-mid); color:var(--green-deep);}
+.quiz-opt.wrong{background:var(--coral-pale); border-color:var(--coral); color:var(--coral-ink);}
+.quiz-opt.disabled{pointer-events:none; opacity:.6;}
+.quiz-feedback{margin-top:14px; font-size:14.5px; font-weight:600; line-height:1.6; min-height:46px;}
+.quiz-final{text-align:center; padding:10px 0;}
+.score-big{font-size:60px; font-weight:700; font-family:'Space Grotesk',sans-serif; color:var(--green-deep);}
+.confetti{position:fixed; top:-12px; z-index:200; border-radius:2px; pointer-events:none;}
+@keyframes confettiFall{to{transform:translateY(112vh) rotate(560deg); opacity:0;}}
+
+/* ---------- cheat sheet ---------- */
+.cheat-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:18px;}
+.cheat{border-radius:15px; padding:18px 20px; border:1.5px solid var(--line); background:var(--panel); opacity:0;}
+.slide.active .cheat{animation:riseIn .5s ease forwards;}
+.slide.active .cheat:nth-child(1){animation-delay:.10s}
+.slide.active .cheat:nth-child(2){animation-delay:.22s}
+.slide.active .cheat:nth-child(3){animation-delay:.34s}
+.slide.active .cheat:nth-child(4){animation-delay:.46s}
+.cheat h4{font-size:14px; font-weight:700; color:var(--green-deep); margin-bottom:8px; letter-spacing:.02em;}
+.cheat ul{list-style:none; display:flex; flex-direction:column; gap:6px;}
+.cheat li{font-size:14px; color:var(--ink-soft); line-height:1.55; padding-left:16px; position:relative;}
+.cheat li::before{content:'▸'; position:absolute; left:0; color:var(--gold-deep); font-size:12px;}
+.cheat li b{color:var(--ink); font-family:'JetBrains Mono',monospace; font-weight:700;}
+
+/* ---------- reflection / closing ---------- */
+.reflect-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:22px;}
+.reflect-card{background:var(--panel); border:1.5px solid var(--line); border-radius:15px; padding:20px 18px; text-align:left; opacity:0;}
+.slide.active .reflect-card{animation:riseIn .5s ease forwards;}
+.slide.active .reflect-card:nth-child(1){animation-delay:.12s}
+.slide.active .reflect-card:nth-child(2){animation-delay:.26s}
+.slide.active .reflect-card:nth-child(3){animation-delay:.40s}
+.reflect-card .num{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px; color:var(--gold-deep); margin-bottom:6px;}
+.reflect-card p{font-size:14px; color:var(--ink-soft); line-height:1.6;}
+.dua{font-family:'Amiri',serif; direction:rtl; font-size:clamp(24px,3.2vw,32px); color:var(--green-deep); margin:18px 0 8px;}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  .slide{padding:72px 20px 96px;}
+  #top-right{top:12px; right:14px;}
+  #lang-btn{height:34px; padding:0 12px; font-size:11.5px;}
+  #top-right .ctrl-btn{width:34px; height:34px;}
+  .section-title{font-size:26px;}
+  .two-col.tight{gap:22px;}
+  #slide-2 .slide-inner, .two-col, .quiz-options, .trainer-opts, .sort-grid, .cheat-grid{grid-template-columns:1fr;}
+  .miss-grid, .reflect-grid{grid-template-columns:1fr;}
+  #nav-dots{display:none;}
+  .flip-demo{gap:18px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  .reveal,.step-row,.obj-item,.map-node,.miss-card,.cheat,.reflect-card,.wtable tr{opacity:1 !important; transform:none !important;}
+  .map-link{stroke-dashoffset:0 !important;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+<div id="progress-track"><div id="progress-bar"></div></div>
+<div id="top-right">
+  <button id="lang-btn" onclick="toggleLang()">EN / ID</button>
+  <button class="ctrl-btn" onclick="toggleFullscreen()" aria-label="Fullscreen">
+    <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+  </button>
+</div>
+<div id="nav-dots"></div>
+
+<div id="deck">
+
+<!-- ========== 1 · TITLE ========== -->
+<section class="slide" id="slide-1">
+  <div class="slide-inner center">
+    <div class="bismillah reveal d1">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <h1 class="title-main reveal d2"
+        data-en="Linear <span>Equations</span> &amp; Inequalities<br>in One Variable"
+        data-id="<span>Persamaan</span> &amp; Pertidaksamaan Linear<br>Satu Variabel">Linear <span>Equations</span> &amp; Inequalities<br>in One Variable</h1>
+    <p class="title-sub reveal d3"
+       data-en="Keep both sides balanced — SAT Math · Algebra Skill 1 · SMA Progresif Bumi Shalawat"
+       data-id="Menjaga kedua ruas tetap seimbang — SAT Math · Aljabar Skill 1 · SMA Progresif Bumi Shalawat">Keep both sides balanced — SAT Math · Algebra Skill 1 · SMA Progresif Bumi Shalawat</p>
+    <svg class="scale-hero reveal d4" viewBox="0 0 340 215" aria-hidden="true">
+      <g class="hero-beam">
+        <line x1="40" y1="62" x2="300" y2="62" stroke="#0B5D4F" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="170" cy="62" r="9" fill="#E39400"/>
+        <g><line x1="40" y1="62" x2="40" y2="108" stroke="#3AAFA9" stroke-width="3"/>
+           <path d="M10 108 Q40 138 70 108 Z" fill="#FFC93C" stroke="#E39400" stroke-width="2"/></g>
+        <g><line x1="300" y1="62" x2="300" y2="108" stroke="#3AAFA9" stroke-width="3"/>
+           <path d="M270 108 Q300 138 330 108 Z" fill="#E45A3F" stroke="#A83A24" stroke-width="2"/></g>
+      </g>
+      <line x1="170" y1="20" x2="170" y2="176" stroke="#0B5D4F" stroke-width="8" stroke-linecap="round"/>
+      <polygon points="150,176 190,176 200,196 140,196" fill="#12836D"/>
+    </svg>
+    <div class="chip-row reveal d5">
+      <span class="chip">ax + b = c</span>
+      <span class="chip c2">ax + b ≤ cx + d</span>
+      <span class="chip c3" data-en="21 slides · 6 interactive tools" data-id="21 slide · 6 alat interaktif">21 slides · 6 interactive tools</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2 · ISLAMIC VALUE ========== -->
+<section class="slide" id="slide-2">
+  <div class="slide-inner">
+    <div class="quran-card">
+      <div class="surah-tag">Q.S. Ar-Raḥmān (55) : 7–8</div>
+      <div class="ayat-arabic">وَالسَّمَاءَ رَفَعَهَا وَوَضَعَ الْمِيزَانَ ۝ أَلَّا تَطْغَوْا فِي الْمِيزَانِ</div>
+      <div class="ayat-tr"
+           data-en="&ldquo;And the heaven He raised high, and He set up the balance (mīzān), so that you do not transgress the balance.&rdquo;"
+           data-id="&ldquo;Dan langit telah Dia tinggikan dan Dia menetapkan neraca (mīzān), agar kamu tidak merusak keseimbangan itu.&rdquo;">&ldquo;And the heaven He raised high, and He set up the balance (mīzān), so that you do not transgress the balance.&rdquo;</div>
+    </div>
+    <div>
+      <span class="eyebrow" data-en="Value of the day" data-id="Nilai hari ini">Value of the day</span>
+      <h3 class="section-title" style="font-size:26px;" data-en="The mīzān — a standard that must not tilt" data-id="Mīzān — timbangan yang tidak boleh miring">The mīzān — a standard that must not tilt</h3>
+      <p class="lede small" style="margin-bottom:12px;"
+         data-en="Allah ﷻ built the universe on <em>mīzān</em>: exact, deliberate balance — and told us not to break it."
+         data-id="Allah ﷻ membangun alam semesta di atas <em>mīzān</em>: keseimbangan yang tepat dan disengaja — dan melarang kita merusaknya.">Allah ﷻ built the universe on <em>mīzān</em>: exact, deliberate balance — and told us not to break it.</p>
+      <p class="lede small" style="margin-bottom:16px;"
+         data-en="An equation is a small mīzān. Whatever you do to the left side, do the very same thing to the right side — then the two stay equal. Every rule in this lesson comes from that one idea."
+         data-id="Persamaan adalah mīzān kecil. Apa pun yang kamu lakukan pada ruas kiri, lakukan hal yang sama persis pada ruas kanan — maka keduanya tetap sama. Semua aturan dalam pelajaran ini lahir dari satu ide itu.">An equation is a small mīzān. Whatever you do to the left side, do the very same thing to the right side — then the two stay equal. Every rule in this lesson comes from that one idea.</p>
+      <div class="panel" style="padding:16px 20px; background:var(--gold-pale); border-color:rgba(227,148,0,.3);">
+        <p style="color:#8A5B00; font-weight:600; font-size:14.5px;"
+           data-en="Same operation, both sides → still equal. That is mīzān, written in algebra."
+           data-id="Operasi yang sama, kedua ruas → tetap sama. Itulah mīzān dalam bahasa aljabar.">Same operation, both sides → still equal. That is mīzān, written in algebra.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3 · MIND MAP ========== -->
+<section class="slide" id="slide-3">
+  <div class="slide-inner center">
+    <span class="eyebrow" data-en="Map of today's lesson" data-id="Peta materi hari ini">Map of today's lesson</span>
+    <h2 class="section-title" data-en="Where we are headed" data-id="Ke mana kita akan pergi">Where we are headed</h2>
+    <svg class="map-svg" viewBox="0 0 1000 480" aria-label="Lesson map">
+      <g>
+        <path class="map-link" style="animation-delay:.20s" d="M395 235 C330 235 330 90 275 90"/>
+        <path class="map-link" style="animation-delay:.28s" d="M395 235 L275 235"/>
+        <path class="map-link" style="animation-delay:.36s" d="M395 235 C330 235 330 380 275 380"/>
+        <path class="map-link" style="animation-delay:.44s" d="M605 235 C670 235 670 90 725 90"/>
+        <path class="map-link" style="animation-delay:.52s" d="M605 235 L725 235"/>
+        <path class="map-link" style="animation-delay:.60s" d="M605 235 C670 235 670 380 725 380"/>
+        <path class="map-link" style="animation-delay:.68s" d="M500 267 L500 392"/>
+      </g>
+      <g class="map-node" style="animation-delay:.10s">
+        <rect x="392" y="203" width="216" height="64" rx="14" fill="#0B5D4F"/>
+        <text x="500" y="228" text-anchor="middle" fill="#FFFFFF" font-size="13.5">LINEAR EQUATIONS</text>
+        <text x="500" y="249" text-anchor="middle" fill="#FFC93C" font-size="13.5">&amp; INEQUALITIES</text>
+      </g>
+      <g class="map-node" style="animation-delay:.26s">
+        <rect x="85" y="64" width="190" height="52" rx="13" fill="#E4F5EF" stroke="#12836D" stroke-width="1.5"/>
+        <text x="180" y="95" text-anchor="middle" fill="#0B5D4F" font-family="JetBrains Mono">ax + b = c</text>
+      </g>
+      <g class="map-node" style="animation-delay:.34s">
+        <rect x="85" y="209" width="190" height="52" rx="13" fill="#E4F5EF" stroke="#12836D" stroke-width="1.5"/>
+        <text x="180" y="240" text-anchor="middle" fill="#0B5D4F" font-family="JetBrains Mono">ax + b = cx + d</text>
+      </g>
+      <g class="map-node" style="animation-delay:.42s">
+        <rect x="85" y="354" width="190" height="52" rx="13" fill="#E4F5EF" stroke="#12836D" stroke-width="1.5"/>
+        <text x="180" y="385" text-anchor="middle" fill="#0B5D4F">brackets &amp; fractions</text>
+      </g>
+      <g class="map-node" style="animation-delay:.50s">
+        <rect x="725" y="64" width="190" height="52" rx="13" fill="#FFE7E1" stroke="#E45A3F" stroke-width="1.5"/>
+        <text x="820" y="95" text-anchor="middle" fill="#A83A24" font-family="JetBrains Mono">&lt; &gt; ≤ ≥ forms</text>
+      </g>
+      <g class="map-node" style="animation-delay:.58s">
+        <rect x="725" y="209" width="190" height="52" rx="13" fill="#FFE7E1" stroke="#E45A3F" stroke-width="1.5"/>
+        <text x="820" y="240" text-anchor="middle" fill="#A83A24">number line</text>
+      </g>
+      <g class="map-node" style="animation-delay:.66s">
+        <rect x="725" y="354" width="190" height="52" rx="13" fill="#FFE7E1" stroke="#E45A3F" stroke-width="1.5"/>
+        <text x="820" y="385" text-anchor="middle" fill="#A83A24">flip-sign rule</text>
+      </g>
+      <g class="map-node" style="animation-delay:.76s">
+        <rect x="330" y="392" width="340" height="62" rx="13" fill="#FFF3D6" stroke="#E39400" stroke-width="1.5"/>
+        <text x="500" y="417" text-anchor="middle" fill="#8A5B00">no solution · infinitely many solutions</text>
+        <text x="500" y="438" text-anchor="middle" fill="#8A5B00">word problems</text>
+      </g>
+    </svg>
+    <p class="lede small" style="margin-top:6px;"
+       data-en="Left branch: equations. Right branch: inequalities. Bottom: the cases the SAT loves to test."
+       data-id="Cabang kiri: persamaan. Cabang kanan: pertidaksamaan. Bawah: kasus yang paling sering keluar di SAT.">Left branch: equations. Right branch: inequalities. Bottom: the cases the SAT loves to test.</p>
+  </div>
+</section>
+
+<!-- ========== 4 · OBJECTIVES ========== -->
+<section class="slide" id="slide-4">
+  <div class="slide-inner">
+    <span class="eyebrow" data-en="Learning objectives" data-id="Tujuan pembelajaran">Learning objectives</span>
+    <h2 class="section-title" data-en="By the end of class you can…" data-id="Di akhir pelajaran kamu mampu…">By the end of class you can…</h2>
+    <div class="obj-list">
+      <div class="obj-item"><div class="obj-check">1</div><p data-en="Solve a linear equation in one variable in all four common forms: plain, variables on both sides, brackets, and fractions.<span class='gloss'>Menyelesaikan persamaan linear satu variabel dalam empat bentuk umum.</span>" data-id="Menyelesaikan persamaan linear satu variabel dalam empat bentuk umum: biasa, variabel di kedua ruas, tanda kurung, dan pecahan.">Solve a linear equation in one variable in all four common forms: plain, variables on both sides, brackets, and fractions.<span class="gloss">Menyelesaikan persamaan linear satu variabel dalam empat bentuk umum.</span></p></div>
+      <div class="obj-item"><div class="obj-check">2</div><p data-en="Check any answer by substituting it back — so you never hand in a wrong solution.<span class='gloss'>Memeriksa jawaban dengan substitusi balik, agar tidak salah jawab.</span>" data-id="Memeriksa setiap jawaban dengan substitusi balik — agar kamu tidak pernah menyerahkan jawaban yang salah.">Check any answer by substituting it back — so you never hand in a wrong solution.<span class="gloss">Memeriksa jawaban dengan substitusi balik, agar tidak salah jawab.</span></p></div>
+      <div class="obj-item"><div class="obj-check">3</div><p data-en="Recognise equations with <b>no solution</b> and with <b>infinitely many solutions</b> — a favourite SAT question.<span class='gloss'>Mengenali persamaan tanpa penyelesaian dan dengan penyelesaian tak hingga.</span>" data-id="Mengenali persamaan <b>tanpa penyelesaian</b> dan dengan <b>penyelesaian tak hingga</b> — soal favorit SAT.">Recognise equations with <b>no solution</b> and with <b>infinitely many solutions</b> — a favourite SAT question.<span class="gloss">Mengenali persamaan tanpa penyelesaian dan dengan penyelesaian tak hingga.</span></p></div>
+      <div class="obj-item"><div class="obj-check">4</div><p data-en="Solve linear inequalities and apply the flip-sign rule when multiplying or dividing by a negative number.<span class='gloss'>Menyelesaikan pertidaksamaan linear dan menerapkan aturan balik tanda.</span>" data-id="Menyelesaikan pertidaksamaan linear dan menerapkan aturan balik tanda saat mengali atau membagi dengan bilangan negatif.">Solve linear inequalities and apply the flip-sign rule when multiplying or dividing by a negative number.<span class="gloss">Menyelesaikan pertidaksamaan linear dan menerapkan aturan balik tanda.</span></p></div>
+      <div class="obj-item"><div class="obj-check">5</div><p data-en="Turn a real situation — including sedekah, budgets, and targets — into an equation or inequality, then solve it.<span class='gloss'>Mengubah situasi nyata menjadi persamaan atau pertidaksamaan, lalu menyelesaikannya.</span>" data-id="Mengubah situasi nyata — termasuk sedekah, anggaran, dan target — menjadi persamaan atau pertidaksamaan, lalu menyelesaikannya.">Turn a real situation — including sedekah, budgets, and targets — into an equation or inequality, then solve it.<span class="gloss">Mengubah situasi nyata menjadi persamaan atau pertidaksamaan, lalu menyelesaikannya.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5 · WHAT IS LINEAR + SORTER ========== -->
+<section class="slide" id="slide-5">
+  <div class="slide-inner">
+    <span class="eyebrow" data-en="Warm-up · you decide" data-id="Pemanasan · kamu yang memutuskan">Warm-up · you decide</span>
+    <h2 class="section-title" data-en="Which of these are linear?" data-id="Mana yang termasuk linear?">Which of these are linear?</h2>
+    <p class="lede small"
+       data-en="An equation is <strong>linear in one variable</strong> when the variable appears only to the power 1 — never squared, never under a root, never in a denominator. Tap your answer for each one."
+       data-id="Sebuah persamaan disebut <strong>linear satu variabel</strong> jika variabelnya hanya berpangkat 1 — tidak dikuadratkan, tidak di dalam akar, tidak di penyebut. Ketuk jawabanmu untuk setiap soal.">An equation is <strong>linear in one variable</strong> when the variable appears only to the power 1 — never squared, never under a root, never in a denominator. Tap your answer for each one.</p>
+    <div class="sort-grid" id="sortGrid"></div>
+    <div class="controls" style="justify-content:flex-start;">
+      <button class="btn secondary" onclick="sortReset()" data-en="Reset" data-id="Ulangi">Reset</button>
+      <span class="mono" id="sortScore" style="align-self:center; font-size:13.5px; color:var(--ink-soft); font-weight:700;">0 / 6</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6 · GOLDEN RULE + SCALE SIM ========== -->
+<section class="slide" id="slide-6">
+  <div class="slide-inner">
+    <span class="eyebrow" data-en="The one rule everything rests on" data-id="Satu aturan yang mendasari semuanya">The one rule everything rests on</span>
+    <h2 class="section-title" data-en="Do the same thing to both sides" data-id="Lakukan hal yang sama pada kedua ruas">Do the same thing to both sides</h2>
+    <div class="two-col tight" style="margin-top:12px;">
+      <div>
+        <p class="lede small" style="margin-bottom:10px;"
+           data-en="Watch the scale. Each step removes something from <em>both</em> pans at once, so it never tips. The goal is always the same: leave <span class='mono'>x</span> alone on one side."
+           data-id="Perhatikan timbangan. Setiap langkah mengambil sesuatu dari <em>kedua</em> piring sekaligus, sehingga tidak pernah miring. Tujuannya selalu sama: menyisakan <span class='mono'>x</span> sendirian di satu ruas.">Watch the scale. Each step removes something from <em>both</em> pans at once, so it never tips. The goal is always the same: leave <span class="mono">x</span> alone on one side.</p>
+        <div class="steps">
+          <div class="step-row"><div class="step-num">1</div><span data-en="− 4 on both sides" data-id="− 4 di kedua ruas">− 4 on both sides</span><span class="why" data-en="undo the +4" data-id="membatalkan +4">undo the +4</span></div>
+          <div class="step-row"><div class="step-num">2</div><span data-en="÷ 3 on both sides" data-id="÷ 3 di kedua ruas">÷ 3 on both sides</span><span class="why" data-en="undo the ×3" data-id="membatalkan ×3">undo the ×3</span></div>
+          <div class="step-row good"><div class="step-num">✓</div><span class="mono">x = 5</span><span class="why" data-en="x is alone" data-id="x sudah sendirian">x is alone</span></div>
+        </div>
+        <div class="panel" style="margin-top:14px; padding:16px 18px;">
+          <p style="font-size:14.5px;" data-en="Undo operations in reverse order: first undo + and −, then undo × and ÷. It is the order of operations, played backwards."
+             data-id="Batalkan operasi dengan urutan terbalik: batalkan + dan − dulu, baru × dan ÷. Ini urutan operasi yang dijalankan mundur.">Undo operations in reverse order: first undo + and −, then undo × and ÷. It is the order of operations, played backwards.</p>
+        </div>
+      </div>
+      <div class="scale-stage">
+        <svg class="scale-svg" viewBox="0 0 420 250" aria-label="Balance scale simulation">
+          <g id="beamSim">
+            <line x1="60" y1="70" x2="360" y2="70" stroke="#0B5D4F" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="210" cy="70" r="10" fill="#E39400"/>
+            <g><line x1="60" y1="70" x2="60" y2="118" stroke="#3AAFA9" stroke-width="3"/>
+               <path d="M16 118 Q60 174 104 118 Z" fill="#FFF3D6" stroke="#E39400" stroke-width="2"/>
+               <text x="60" y="136" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#0B5D4F" id="panLtext">3x + 4</text></g>
+            <g><line x1="360" y1="70" x2="360" y2="118" stroke="#3AAFA9" stroke-width="3"/>
+               <path d="M316 118 Q360 174 404 118 Z" fill="#FFE7E1" stroke="#A83A24" stroke-width="2"/>
+               <text x="360" y="136" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#A83A24" id="panRtext">19</text></g>
+          </g>
+          <line x1="210" y1="26" x2="210" y2="206" stroke="#0B5D4F" stroke-width="9" stroke-linecap="round"/>
+          <polygon points="185,206 235,206 248,228 172,228" fill="#12836D"/>
+        </svg>
+        <div class="sim-eq" id="simEq">3x + 4 = 19</div>
+        <div class="sim-note" id="simNote" data-en="Both pans are equal. Press the button to take 4 away from each side at the same time." data-id="Kedua piring seimbang. Tekan tombol untuk mengambil 4 dari kedua ruas secara bersamaan.">Both pans are equal. Press the button to take 4 away from each side at the same time.</div>
+        <div class="controls" style="margin-top:2px;">
+          <button class="btn" id="simBtn" onclick="scaleStep()" data-en="Apply next step" data-id="Terapkan langkah berikutnya">Apply next step</button>
+          <button class="btn secondary" onclick="scaleReset()" data-en="Reset" data-id="Ulangi">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7 · FORM 1 ========== -->
+<section class="slide" id="slide-7">
+  <div class="slide-inner">
+    <span class="form-badge green" data-en="Form 1 · plain equation" data-id="Bentuk 1 · persamaan sederhana">Form 1 · plain equation</span>
+    <h2 class="section-title" style="font-size:30px;">ax + b = c</h2>
+    <div class="two-col tight">
+      <div>
+        <div class="eq-box">3x + 4 = 19</div>
+        <div class="steps">
+          <div class="step-row"><div class="step-num">1</div><span class="mono">3x + 4 − 4 = 19 − 4</span><span class="why" data-en="strip the +4" data-id="hapus +4">strip the +4</span></div>
+          <div class="step-row"><div class="step-num">2</div><span class="mono">3x = 15</span><span class="why" data-en="simplify" data-id="sederhanakan">simplify</span></div>
+          <div class="step-row"><div class="step-num">3</div><span class="mono">3x ÷ 3 = 15 ÷ 3</span><span class="why" data-en="strip the ×3" data-id="hapus ×3">strip the ×3</span></div>
+          <div class="step-row good"><div class="step-num">✓</div><span class="mono">x = 5</span><span class="why" data-en="check: 3(5)+4 = 19 ✓" data-id="cek: 3(5)+4 = 19 ✓">check: 3(5)+4 = 19 ✓</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4 data-en="How to read the form" data-id="Cara membaca bentuknya">How to read the form</h4>
+        <p data-en="<b>a</b> multiplies x, <b>b</b> is added, <b>c</b> is the total. Undo <b>b</b> first because addition happens last when you build the expression — so it is the first thing to come off when you take it apart."
+           data-id="<b>a</b> mengalikan x, <b>b</b> ditambahkan, <b>c</b> adalah hasilnya. Batalkan <b>b</b> lebih dulu, karena penjumlahan dilakukan paling akhir saat menyusun — jadi ia yang pertama dilepas saat membongkar.">
+           <b>a</b> multiplies x, <b>b</b> is added, <b>c</b> is the total. Undo <b>b</b> first because addition happens last when you build the expression — so it is the first thing to come off when you take it apart.</p>
+        <h4 style="margin-top:16px;" data-en="Try it yourself" data-id="Coba sendiri">Try it yourself</h4>
+        <p class="mono" style="font-size:15px; color:var(--ink);">7x − 9 = 33 &nbsp;→&nbsp; x = ?<br>−2x + 11 = 3 &nbsp;→&nbsp; x = ?</p>
+        <p style="margin-top:8px; font-size:13px;" data-en="Answers: x = 6 and x = 4." data-id="Jawaban: x = 6 dan x = 4.">Answers: x = 6 and x = 4.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8 · FORM 2 ========== -->
+<section class="slide" id="slide-8">
+  <div class="slide-inner">
+    <span class="form-badge" data-en="Form 2 · x on both sides" data-id="Bentuk 2 · x di kedua ruas">Form 2 · x on both sides</span>
+    <h2 class="section-title" style="font-size:30px;">ax + b = cx + d</h2>
+    <div class="two-col tight">
+      <div>
+        <div class="eq-box">5x − 2 = 2x + 13</div>
+        <div class="steps">
+          <div class="step-row"><div class="step-num">1</div><span class="mono">5x − 2x − 2 = 13</span><span class="why" data-en="− 2x both sides" data-id="− 2x kedua ruas">− 2x both sides</span></div>
+          <div class="step-row"><div class="step-num">2</div><span class="mono">3x − 2 = 13</span><span class="why" data-en="collect x terms" data-id="kumpulkan suku x">collect x terms</span></div>
+          <div class="step-row"><div class="step-num">3</div><span class="mono">3x = 15</span><span class="why" data-en="+ 2 both sides" data-id="+ 2 kedua ruas">+ 2 both sides</span></div>
+          <div class="step-row good"><div class="step-num">✓</div><span class="mono">x = 5</span><span class="why" data-en="÷ 3 both sides" data-id="÷ 3 kedua ruas">÷ 3 both sides</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4 data-en="Move the smaller x term" data-id="Pindahkan suku x yang lebih kecil">Move the smaller x term</h4>
+        <p data-en="Subtract the <em>smaller</em> x term (here 2x) so the x you keep stays positive. Positive coefficients cause far fewer sign mistakes than negative ones."
+           data-id="Kurangkan suku x yang <em>lebih kecil</em> (di sini 2x) agar x yang tersisa tetap positif. Koefisien positif jauh lebih jarang menimbulkan salah tanda.">Subtract the <em>smaller</em> x term (here 2x) so the x you keep stays positive. Positive coefficients cause far fewer sign mistakes than negative ones.</p>
+        <h4 style="margin-top:16px;" data-en="The two-pile method" data-id="Metode dua tumpukan">The two-pile method</h4>
+        <p data-en="All x terms to one side, all plain numbers to the other. Two piles, then divide. Nothing else."
+           data-id="Semua suku x ke satu ruas, semua bilangan biasa ke ruas lain. Dua tumpukan, lalu bagi. Tidak ada yang lain.">All x terms to one side, all plain numbers to the other. Two piles, then divide. Nothing else.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 9 · FORM 3 ========== -->
+<section class="slide" id="slide-9">
+  <div class="slide-inner">
+    <span class="form-badge" data-en="Form 3 · brackets" data-id="Bentuk 3 · tanda kurung">Form 3 · brackets</span>
+    <h2 class="section-title" style="font-size:30px;">a(x + b) = c</h2>
+    <div class="two-col tight">
+      <div>
+        <div class="eq-box">2(x + 3) = 16</div>
+        <div class="steps">
+          <div class="step-row"><div class="step-num">1</div><span class="mono">2·x + 2·3 = 16</span><span class="why" data-en="multiply each term" data-id="kalikan tiap suku">multiply each term</span></div>
+          <div class="step-row"><div class="step-num">2</div><span class="mono">2x + 6 = 16</span><span class="why" data-en="now it is Form 1" data-id="sekarang jadi Bentuk 1">now it is Form 1</span></div>
+          <div class="step-row"><div class="step-num">3</div><span class="mono">2x = 10</span><span class="why" data-en="− 6 both sides" data-id="− 6 kedua ruas">− 6 both sides</span></div>
+          <div class="step-row good"><div class="step-num">✓</div><span class="mono">x = 5</span><span class="why" data-en="÷ 2 both sides" data-id="÷ 2 kedua ruas">÷ 2 both sides</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4 data-en="Multiply everything inside" data-id="Kalikan semua yang di dalam">Multiply everything inside</h4>
+        <p data-en="The bracket is a package. The 2 outside multiplies <em>every</em> term inside — both the x and the 3. Multiplying only the x is the single most common mistake on this form."
+           data-id="Tanda kurung adalah satu paket. Angka 2 di luar mengalikan <em>setiap</em> suku di dalam — baik x maupun 3. Mengalikan x saja adalah kesalahan paling sering pada bentuk ini.">The bracket is a package. The 2 outside multiplies <em>every</em> term inside — both the x and the 3. Multiplying only the x is the single most common mistake on this form.</p>
+        <h4 style="margin-top:16px;" data-en="Shortcut when it divides evenly" data-id="Jalan pintas bila habis dibagi">Shortcut when it divides evenly</h4>
+        <p data-en="16 ÷ 2 = 8 exactly, so you may divide first: x + 3 = 8, giving x = 5 in one step. Only do this when the division is exact."
+           data-id="16 ÷ 2 = 8 tepat, jadi kamu boleh membagi lebih dulu: x + 3 = 8, sehingga x = 5 dalam satu langkah. Lakukan hanya bila pembagiannya tepat.">16 ÷ 2 = 8 exactly, so you may divide first: x + 3 = 8, giving x = 5 in one step. Only do this when the division is exact.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 10 · FORM 4 ========== -->
+<section class="slide" id="slide-10">
+  <div class="slide-inner">
+    <span class="form-badge" data-en="Form 4 · fractions" data-id="Bentuk 4 · pecahan">Form 4 · fractions</span>
+    <h2 class="section-title" style="font-size:30px;">x/a + b = c</h2>
+    <div class="two-col tight">
+      <div>
+        <div class="eq-box">x/3 + 2 = 7</div>
+        <div class="steps">
+          <div class="step-row"><div class="step-num">1</div><span class="mono">x/3 = 5</span><span class="why" data-en="− 2 both sides" data-id="− 2 kedua ruas">− 2 both sides</span></div>
+          <div class="step-row good"><div class="step-num">✓</div><span class="mono">x = 15</span><span class="why" data-en="× 3 both sides" data-id="× 3 kedua ruas">× 3 both sides</span></div>
+        </div>
+        <div class="eq-box" style="margin-top:16px;">x/2 + x/6 = 4</div>
+        <div class="steps">
+          <div class="step-row"><div class="step-num">1</div><span class="mono">6·(x/2) + 6·(x/6) = 6·4</span><span class="why" data-en="× LCM = 6" data-id="× KPK = 6">× LCM = 6</span></div>
+          <div class="step-row"><div class="step-num">2</div><span class="mono">3x + x = 24</span><span class="why" data-en="fractions gone" data-id="pecahan hilang">fractions gone</span></div>
+          <div class="step-row good"><div class="step-num">✓</div><span class="mono">4x = 24 → x = 6</span><span class="why" data-en="÷ 4 both sides" data-id="÷ 4 kedua ruas">÷ 4 both sides</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4 data-en="Clear the fractions first" data-id="Hilangkan pecahan lebih dulu">Clear the fractions first</h4>
+        <p data-en="When several denominators appear, multiply <em>every term on both sides</em> by their LCM. One move and all the fractions vanish — then it is just Form 1 or Form 2."
+           data-id="Bila ada beberapa penyebut, kalikan <em>setiap suku di kedua ruas</em> dengan KPK-nya. Satu gerakan, semua pecahan lenyap — setelah itu tinggal Bentuk 1 atau Bentuk 2.">When several denominators appear, multiply <em>every term on both sides</em> by their LCM. One move and all the fractions vanish — then it is just Form 1 or Form 2.</p>
+        <h4 style="margin-top:16px;" data-en="Careful" data-id="Hati-hati">Careful</h4>
+        <p data-en="Every term must be multiplied, including terms with no fraction at all. Forgetting the whole numbers breaks the balance."
+           data-id="Setiap suku harus dikalikan, termasuk suku yang tidak berbentuk pecahan. Melupakan bilangan bulatnya akan merusak keseimbangan.">Every term must be multiplied, including terms with no fraction at all. Forgetting the whole numbers breaks the balance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 11 · CHECK BY SUBSTITUTION ========== -->
+<section class="slide" id="slide-11">
+  <div class="slide-inner center">
+    <span class="eyebrow" data-en="Never skip this" data-id="Jangan pernah lewatkan ini">Never skip this</span>
+    <h2 class="section-title" data-en="Check your answer by putting it back" data-id="Cek jawabanmu dengan memasukkannya kembali">Check your answer by putting it back</h2>
+    <p class="lede small" data-en="Substitute your answer into the <em>original</em> equation. If both sides give the same number, you are right — with certainty, not with hope."
+       data-id="Substitusikan jawabanmu ke persamaan <em>asli</em>. Jika kedua ruas menghasilkan angka yang sama, jawabanmu benar — dengan pasti, bukan sekadar berharap.">Substitute your answer into the <em>original</em> equation. If both sides give the same number, you are right — with certainty, not with hope.</p>
+    <div class="trainer" style="max-width:660px;">
+      <div class="two-col tight" style="gap:16px;">
+        <div class="panel" style="text-align:left;">
+          <h4 data-en="Left side" data-id="Ruas kiri">Left side</h4>
+          <p class="mono" style="font-size:16px; color:var(--ink); line-height:1.9;">5x − 2<br>= 5(5) − 2<br>= 25 − 2<br><b style="color:var(--green-deep)">= 23</b></p>
+        </div>
+        <div class="panel" style="text-align:left;">
+          <h4 data-en="Right side" data-id="Ruas kanan">Right side</h4>
+          <p class="mono" style="font-size:16px; color:var(--ink); line-height:1.9;">2x + 13<br>= 2(5) + 13<br>= 10 + 13<br><b style="color:var(--green-deep)">= 23</b></p>
+        </div>
+      </div>
+      <div class="eq-box" style="margin-top:16px;">23 = 23 ✓</div>
+    </div>
+    <p class="lede small" style="margin-top:12px;"
+       data-en="On the SAT you can also test the answer choices: plug each option in and keep the one that balances. Slower, but it never lies."
+       data-id="Di SAT kamu juga bisa menguji pilihan jawaban: masukkan tiap opsi dan pilih yang membuat kedua ruas seimbang. Lebih lambat, tetapi tidak pernah menipu.">On the SAT you can also test the answer choices: plug each option in and keep the one that balances. Slower, but it never lies.</p>
+  </div>
+</section>
+
+<!-- ========== 12 · SOLVER TRAINER ========== -->
+<section class="slide" id="slide-12">
+  <div class="slide-inner center">
+    <span class="eyebrow" data-en="Your turn to drive" data-id="Sekarang giliranmu">Your turn to drive</span>
+    <h2 class="section-title" data-en="Choose the next move" data-id="Pilih langkah berikutnya">Choose the next move</h2>
+    <p class="lede small" data-en="You pick the operation; the equation changes in front of you. Wrong choices are not punished — they are explained."
+       data-id="Kamu yang memilih operasinya; persamaannya berubah di depan matamu. Pilihan yang keliru tidak dihukum — tetapi dijelaskan.">You pick the operation; the equation changes in front of you. Wrong choices are not punished — they are explained.</p>
+    <div class="trainer">
+      <div class="trainer-eq" id="trainerEq">5x − 3 = 2x + 12</div>
+      <div class="trainer-trail" id="trainerTrail"></div>
+      <div class="trainer-opts" id="trainerOpts"></div>
+      <div class="trainer-fb" id="trainerFb"></div>
+      <div class="controls">
+        <button class="btn secondary" onclick="trainerReset()" data-en="Start over" data-id="Mulai ulang">Start over</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 13 · SPECIAL CASES ========== -->
+<section class="slide" id="slide-13">
+  <div class="slide-inner">
+    <span class="eyebrow" data-en="The SAT's favourite trap" data-id="Jebakan favorit SAT">The SAT's favourite trap</span>
+    <h2 class="section-title" data-en="When x disappears" data-id="Ketika x menghilang">When x disappears</h2>
+    <p class="lede small" data-en="Sometimes every x cancels out. What is left tells you the answer."
+       data-id="Kadang semua x saling menghapus. Yang tersisa itulah yang memberi tahu jawabannya.">Sometimes every x cancels out. What is left tells you the answer.</p>
+    <div class="two-col tight" style="margin-top:8px;">
+      <div class="panel" style="border-color:var(--coral); background:#FFF9F7;">
+        <span class="form-badge" data-en="No solution" data-id="Tidak punya penyelesaian">No solution</span>
+        <p class="mono" style="font-size:16px; color:var(--ink); line-height:2;">2x + 5 = 2x + 9<br>2x − 2x + 5 = 9<br><b style="color:var(--coral-ink)">5 = 9 &nbsp;✗ false</b></p>
+        <p style="margin-top:10px;" data-en="The x terms are identical but the constants differ. No number can make 5 equal 9, so <b>no value of x works</b>."
+           data-id="Suku x-nya sama persis tetapi konstantanya berbeda. Tidak ada bilangan yang membuat 5 sama dengan 9, jadi <b>tidak ada nilai x yang memenuhi</b>.">The x terms are identical but the constants differ. No number can make 5 equal 9, so <b>no value of x works</b>.</p>
+      </div>
+      <div class="panel" style="border-color:var(--green-mid); background:#F7FDFB;">
+        <span class="form-badge green" data-en="Infinitely many solutions" data-id="Penyelesaian tak hingga">Infinitely many solutions</span>
+        <p class="mono" style="font-size:16px; color:var(--ink); line-height:2;">3(x + 2) = 3x + 6<br>3x + 6 = 3x + 6<br><b style="color:var(--green-deep)">6 = 6 &nbsp;✓ always true</b></p>
+        <p style="margin-top:10px;" data-en="Both sides are the same expression in disguise. <b>Every real number</b> is a solution."
+           data-id="Kedua ruas sebenarnya ekspresi yang sama dengan penyamaran. <b>Setiap bilangan real</b> adalah penyelesaiannya.">Both sides are the same expression in disguise. <b>Every real number</b> is a solution.</p>
+      </div>
+    </div>
+    <div class="kbox">
+      <p class="lede small" style="margin-bottom:2px;" data-en="Move the slider for <span class='mono'>k</span> and watch what happens to <span class='mono'>kx + 5 = 4x + 9</span>."
+         data-id="Geser slider untuk <span class='mono'>k</span> dan lihat apa yang terjadi pada <span class='mono'>kx + 5 = 4x + 9</span>.">Move the slider for <span class="mono">k</span> and watch what happens to <span class="mono">kx + 5 = 4x + 9</span>.</p>
+      <div class="slider-row">
+        <span class="mono" style="font-weight:700; font-size:15px;">k = <span id="kVal">1</span></span>
+        <input type="range" min="0" max="8" step="1" value="1" id="kSlider" oninput="kUpdate(this.value)" aria-label="Value of k">
+      </div>
+      <div class="kres one" id="kRes">x = 4 / (1 − 4) = −1.33 → exactly one solution</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 14 · COMMON MISTAKES ========== -->
+<section class="slide" id="slide-14">
+  <div class="slide-inner">
+    <span class="eyebrow" data-en="Marked papers say…" data-id="Dari hasil koreksi…">Marked papers say…</span>
+    <h2 class="section-title" data-en="Six mistakes that cost the most marks" data-id="Enam kesalahan yang paling banyak memakan nilai">Six mistakes that cost the most marks</h2>
+    <div class="miss-grid">
+      <div class="miss-card">
+        <span class="miss-x">2(x + 3) = 2x + 3</span>
+        <span class="miss-v">2(x + 3) = 2x + 6</span>
+        <p data-en="Multiply every term inside the bracket, not just the first one." data-id="Kalikan semua suku di dalam kurung, bukan hanya suku pertama.">Multiply every term inside the bracket, not just the first one.</p>
+      </div>
+      <div class="miss-card">
+        <span class="miss-x">−3x = 12 → x = 4</span>
+        <span class="miss-v">−3x = 12 → x = −4</span>
+        <p data-en="Dividing by a negative gives a negative answer. Carry the minus sign all the way." data-id="Membagi dengan bilangan negatif menghasilkan jawaban negatif. Bawa tanda minusnya sampai akhir.">Dividing by a negative gives a negative answer. Carry the minus sign all the way.</p>
+      </div>
+      <div class="miss-card">
+        <span class="miss-x">−2x &lt; 6 → x &lt; −3</span>
+        <span class="miss-v">−2x &lt; 6 → x &gt; −3</span>
+        <p data-en="Dividing an inequality by a negative flips the sign. Every single time." data-id="Membagi pertidaksamaan dengan bilangan negatif membalik tandanya. Selalu, tanpa kecuali.">Dividing an inequality by a negative flips the sign. Every single time.</p>
+      </div>
+      <div class="miss-card">
+        <span class="miss-x">x/2 + 3 = 7 → x + 3 = 14</span>
+        <span class="miss-v">x/2 + 3 = 7 → x + 6 = 14</span>
+        <p data-en="When you multiply by the LCM, multiply every term — including the ones without fractions." data-id="Saat mengalikan dengan KPK, kalikan semua suku — termasuk yang bukan pecahan.">When you multiply by the LCM, multiply every term — including the ones without fractions.</p>
+      </div>
+      <div class="miss-card">
+        <span class="miss-x">5 − x = 2 → x = 3 − 5</span>
+        <span class="miss-v">5 − x = 2 → −x = −3</span>
+        <p data-en="Subtract 5 from both sides properly, then multiply by −1 to get x = 3." data-id="Kurangkan 5 dari kedua ruas dengan benar, lalu kalikan −1 sehingga x = 3.">Subtract 5 from both sides properly, then multiply by −1 to get x = 3.</p>
+      </div>
+      <div class="miss-card">
+        <span class="miss-x">2x + 5 = 2x + 9 → x = 0</span>
+        <span class="miss-v">2x + 5 = 2x + 9 → no solution</span>
+        <p data-en="When x cancels and the numbers disagree, the answer is 'no solution', not zero." data-id="Ketika x saling menghapus dan angkanya tidak cocok, jawabannya 'tidak ada penyelesaian', bukan nol.">When x cancels and the numbers disagree, the answer is "no solution", not zero.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 15 · INEQUALITIES + FLIP ========== -->
+<section class="slide" id="slide-15">
+  <div class="slide-inner center">
+    <span class="eyebrow" data-en="From equations to inequalities" data-id="Dari persamaan ke pertidaksamaan">From equations to inequalities</span>
+    <h2 class="section-title" data-en="One rule changes, everything else stays" data-id="Satu aturan berubah, sisanya tetap sama">One rule changes, everything else stays</h2>
+    <p class="lede small" data-en="Solve an inequality exactly like an equation — <strong>except</strong> when you multiply or divide both sides by a negative number. Then the sign turns around."
+       data-id="Selesaikan pertidaksamaan persis seperti persamaan — <strong>kecuali</strong> saat kamu mengalikan atau membagi kedua ruas dengan bilangan negatif. Saat itu tandanya berbalik.">Solve an inequality exactly like an equation — <strong>except</strong> when you multiply or divide both sides by a negative number. Then the sign turns around.</p>
+    <div class="flip-demo">
+      <div class="flip-card">−2x &lt; 6</div>
+      <svg class="mirror-anim" style="width:44px;height:44px;" viewBox="0 0 24 24" fill="none" stroke="#E39400" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <div class="flip-card res">x &gt; −3</div>
+    </div>
+    <div class="two-col tight" style="margin-top:26px; text-align:left;">
+      <div class="steps" style="margin-top:0;">
+        <div class="step-row"><div class="step-num">1</div><span class="mono">2 &lt; 5</span><span class="why" data-en="true" data-id="benar">true</span></div>
+        <div class="step-row"><div class="step-num">2</div><span class="mono">× (−1) both sides</span><span class="why" data-en="mirror across 0" data-id="cermin di titik 0">mirror across 0</span></div>
+        <div class="step-row"><div class="step-num">3</div><span class="mono">−2 &lt; −5</span><span class="why" data-en="✗ false!" data-id="✗ salah!">✗ false!</span></div>
+        <div class="step-row good"><div class="step-num">✓</div><span class="mono">−2 &gt; −5</span><span class="why" data-en="flip keeps it true" data-id="balik tanda → tetap benar">flip keeps it true</span></div>
+      </div>
+      <div class="panel">
+        <h4 data-en="Why it flips" data-id="Mengapa tandanya berbalik">Why it flips</h4>
+        <p data-en="Multiplying by a negative reflects every number across zero, like a mirror. What was further right becomes further left — so the relationship &lsquo;smaller than&rsquo; has to reverse too, or the statement stops being true."
+           data-id="Mengalikan dengan bilangan negatif memantulkan setiap bilangan melewati nol, seperti cermin. Yang tadinya lebih ke kanan menjadi lebih ke kiri — sehingga hubungan &lsquo;lebih kecil dari&rsquo; juga harus berbalik, atau pernyataannya menjadi salah.">Multiplying by a negative reflects every number across zero, like a mirror. What was further right becomes further left — so the relationship &lsquo;smaller than&rsquo; has to reverse too, or the statement stops being true.</p>
+        <h4 style="margin-top:14px;" data-en="Adding and subtracting never flip" data-id="Menambah dan mengurangi tidak pernah membalik">Adding and subtracting never flip</h4>
+        <p data-en="Only × and ÷ by a negative do. Adding −5 to both sides is completely safe."
+           data-id="Hanya × dan ÷ dengan bilangan negatif yang membalik. Menambahkan −5 ke kedua ruas aman sepenuhnya.">Only × and ÷ by a negative do. Adding −5 to both sides is completely safe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 16 · SYMBOLS + NUMBER LINE ========== -->
+<section class="slide" id="slide-16">
+  <div class="slide-inner center">
+    <span class="eyebrow" data-en="Reading the four symbols" data-id="Membaca empat lambang">Reading the four symbols</span>
+    <h2 class="section-title" data-en="Draw the answer on a number line" data-id="Gambarkan jawabannya di garis bilangan">Draw the answer on a number line</h2>
+    <div class="two-col tight" style="text-align:left; align-items:center;">
+      <table class="wtable">
+        <thead><tr>
+          <th data-en="Symbol" data-id="Lambang">Symbol</th>
+          <th data-en="Says" data-id="Artinya">Says</th>
+          <th data-en="Circle" data-id="Lingkaran">Circle</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="sym">x &lt; 4</td><td data-en="less than 4" data-id="kurang dari 4">less than 4</td><td data-en="open ○, shade left" data-id="terbuka ○, arsir kiri">open ○, shade left</td></tr>
+          <tr><td class="sym">x &gt; 4</td><td data-en="more than 4" data-id="lebih dari 4">more than 4</td><td data-en="open ○, shade right" data-id="terbuka ○, arsir kanan">open ○, shade right</td></tr>
+          <tr><td class="sym">x ≤ 4</td><td data-en="4 or less" data-id="4 atau kurang">4 or less</td><td data-en="filled ●, shade left" data-id="penuh ●, arsir kiri">filled ●, shade left</td></tr>
+          <tr><td class="sym">x ≥ 4</td><td data-en="4 or more" data-id="4 atau lebih">4 or more</td><td data-en="filled ●, shade right" data-id="penuh ●, arsir kanan">filled ●, shade right</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <p class="lede small" style="margin-bottom:6px;" data-en="An open circle means the boundary is <em>not</em> included; a filled circle means it <em>is</em>."
+           data-id="Lingkaran terbuka berarti batasnya <em>tidak</em> termasuk; lingkaran penuh berarti batasnya <em>termasuk</em>.">An open circle means the boundary is <em>not</em> included; a filled circle means it <em>is</em>.</p>
+        <div class="numline-wrap">
+          <svg class="numline-svg" viewBox="0 0 560 118" aria-label="Number line simulator">
+            <line x1="24" y1="58" x2="536" y2="58" stroke="#163832" stroke-width="2.5"/>
+            <polygon points="536,51 552,58 536,65" fill="#163832"/>
+            <g id="nlTicks"></g>
+            <line id="nlRay" x1="0" y1="58" x2="536" y2="58" stroke="#12836D" stroke-width="7" opacity=".32"/>
+            <circle id="nlBoundary" cx="0" cy="58" r="8" fill="#12836D"/>
+            <circle id="nlPoint" cx="0" cy="58" r="10" fill="#E45A3F" stroke="#A83A24" stroke-width="2"/>
+          </svg>
+          <div class="slider-row" style="margin-top:8px;">
+            <span class="mono" style="font-size:13.5px; font-weight:700;">x = <span id="nlVal">0</span></span>
+            <input type="range" min="-4" max="12" step="1" value="0" id="nlSlider" oninput="nlUpdate(this.value)" aria-label="Value of x">
+            <span class="nl-badge false" id="nlBadge">x − 2 ≥ 3 → false</span>
+          </div>
+        </div>
+        <p class="lede small" style="margin-top:10px;" data-en="Solve it: x − 2 ≥ 3 gives x ≥ 5. The green ray is the whole solution set — slide the red dot in and out of it."
+           data-id="Selesaikan: x − 2 ≥ 3 memberi x ≥ 5. Sinar hijau adalah seluruh himpunan penyelesaian — geser titik merah keluar-masuk sinar itu.">Solve it: x − 2 ≥ 3 gives x ≥ 5. The green ray is the whole solution set — slide the red dot in and out of it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 17 · WORD PROBLEMS ========== -->
+<section class="slide" id="slide-17">
+  <div class="slide-inner">
+    <span class="eyebrow" data-en="From words to symbols" data-id="Dari kata ke lambang">From words to symbols</span>
+    <h2 class="section-title" data-en="Translate first, then solve" data-id="Terjemahkan dulu, baru selesaikan">Translate first, then solve</h2>
+    <div class="two-col tight" style="align-items:start;">
+      <div>
+        <table class="wtable">
+          <thead><tr>
+            <th data-en="The words say" data-id="Kalimatnya berbunyi">The words say</th>
+            <th data-en="You write" data-id="Kamu menulis">You write</th>
+          </tr></thead>
+          <tbody>
+            <tr><td data-en="at least / minimum" data-id="paling sedikit / minimal">at least / minimum</td><td class="sym">≥</td></tr>
+            <tr><td data-en="at most / no more than / maximum" data-id="paling banyak / tidak lebih dari / maksimal">at most / no more than / maximum</td><td class="sym">≤</td></tr>
+            <tr><td data-en="more than / exceeds" data-id="lebih dari / melebihi">more than / exceeds</td><td class="sym">&gt;</td></tr>
+            <tr><td data-en="fewer than / under" data-id="kurang dari / di bawah">fewer than / under</td><td class="sym">&lt;</td></tr>
+            <tr><td data-en="is / equals / results in" data-id="adalah / sama dengan / menghasilkan">is / equals / results in</td><td class="sym">=</td></tr>
+            <tr><td data-en="per / each / every" data-id="per / setiap / tiap">per / each / every</td><td class="sym" style="font-size:14px;" data-en="× the amount" data-id="× banyaknya">× the amount</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="story-card">
+          <p data-en="Zaid receives Rp150,000 a month. He wants to put <span class='mono'>d</span> rupiah into the mosque's kotak amal but must keep <strong>at least</strong> Rp50,000 for himself. How much can he donate?"
+             data-id="Zaid menerima Rp150.000 per bulan. Ia ingin memasukkan <span class='mono'>d</span> rupiah ke kotak amal masjid tetapi harus menyisakan <strong>paling sedikit</strong> Rp50.000 untuk dirinya. Berapa yang boleh ia sedekahkan?">Zaid receives Rp150,000 a month. He wants to put <span class="mono">d</span> rupiah into the mosque's kotak amal but must keep <strong>at least</strong> Rp50,000 for himself. How much can he donate?</p>
+        </div>
+        <div class="steps">
+          <div class="step-row"><div class="step-num">1</div><span class="mono">150,000 − d ≥ 50,000</span><span class="why" data-en="&lsquo;at least&rsquo; → ≥" data-id="&lsquo;paling sedikit&rsquo; → ≥">&lsquo;at least&rsquo; → ≥</span></div>
+          <div class="step-row"><div class="step-num">2</div><span class="mono">−d ≥ −100,000</span><span class="why" data-en="− 150,000 both sides" data-id="− 150.000 kedua ruas">− 150,000 both sides</span></div>
+          <div class="step-row"><div class="step-num">3</div><span class="mono">d ≤ 100,000</span><span class="why" data-en="÷ (−1) → sign flips" data-id="÷ (−1) → tanda berbalik">÷ (−1) → sign flips</span></div>
+          <div class="step-row good"><div class="step-num">✓</div><span class="mono">0 ≤ d ≤ 100,000</span><span class="why" data-en="a donation cannot be negative" data-id="sedekah tidak bisa negatif">a donation cannot be negative</span></div>
+        </div>
+        <p class="lede small" style="margin-top:12px;"
+           data-en="Zaid may give anything up to Rp100,000. The flip rule showed up in something as ordinary — and as meaningful — as sedekah."
+           data-id="Zaid boleh bersedekah sampai Rp100.000. Aturan balik tanda muncul dalam hal sesederhana — dan sebermakna — sedekah.">Zaid may give anything up to Rp100,000. The flip rule showed up in something as ordinary — and as meaningful — as sedekah.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 18 · QUIZ ========== -->
+<section class="slide" id="slide-18">
+  <div class="slide-inner">
+    <div class="quiz-wrap">
+      <div class="quiz-head">
+        <span class="eyebrow" style="margin-bottom:0;" data-en="Check your understanding" data-id="Uji pemahamanmu">Check your understanding</span>
+        <span class="quiz-score" id="quizScore">0 / 8</span>
+      </div>
+      <div class="quiz-progress" id="quizProgress"></div>
+      <div id="quizArea"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 19 · CHEAT SHEET ========== -->
+<section class="slide" id="slide-19">
+  <div class="slide-inner">
+    <span class="eyebrow" data-en="Keep this one page" data-id="Simpan satu halaman ini">Keep this one page</span>
+    <h2 class="section-title" data-en="Everything on one card" data-id="Semuanya dalam satu kartu">Everything on one card</h2>
+    <div class="cheat-grid">
+      <div class="cheat">
+        <h4 data-en="Solving any linear equation" data-id="Menyelesaikan persamaan linear apa pun">Solving any linear equation</h4>
+        <ul>
+          <li data-en="Clear fractions: × the <b>LCM</b> on every term." data-id="Hilangkan pecahan: × <b>KPK</b> pada setiap suku.">Clear fractions: × the <b>LCM</b> on every term.</li>
+          <li data-en="Open brackets: multiply <b>every</b> term inside." data-id="Buka kurung: kalikan <b>setiap</b> suku di dalamnya.">Open brackets: multiply <b>every</b> term inside.</li>
+          <li data-en="All x on one side, all numbers on the other." data-id="Semua x ke satu ruas, semua angka ke ruas lain.">All x on one side, all numbers on the other.</li>
+          <li data-en="Divide by the coefficient of x." data-id="Bagi dengan koefisien x.">Divide by the coefficient of x.</li>
+          <li data-en="Substitute back to check." data-id="Substitusikan kembali untuk mengecek.">Substitute back to check.</li>
+        </ul>
+      </div>
+      <div class="cheat">
+        <h4 data-en="When x cancels out" data-id="Ketika x saling menghapus">When x cancels out</h4>
+        <ul>
+          <li data-en="Left with a <b>false</b> statement (5 = 9) → no solution." data-id="Tersisa pernyataan <b>salah</b> (5 = 9) → tidak ada penyelesaian.">Left with a <b>false</b> statement (5 = 9) → no solution.</li>
+          <li data-en="Left with a <b>true</b> statement (6 = 6) → infinitely many." data-id="Tersisa pernyataan <b>benar</b> (6 = 6) → penyelesaian tak hingga.">Left with a <b>true</b> statement (6 = 6) → infinitely many.</li>
+          <li data-en="Infinitely many ⇔ both sides are identical." data-id="Tak hingga ⇔ kedua ruas identik.">Infinitely many ⇔ both sides are identical.</li>
+          <li data-en="No solution ⇔ same x term, different constant." data-id="Tanpa penyelesaian ⇔ suku x sama, konstanta berbeda.">No solution ⇔ same x term, different constant.</li>
+        </ul>
+      </div>
+      <div class="cheat">
+        <h4 data-en="Inequalities" data-id="Pertidaksamaan">Inequalities</h4>
+        <ul>
+          <li data-en="Same steps as an equation." data-id="Langkahnya sama seperti persamaan.">Same steps as an equation.</li>
+          <li data-en="× or ÷ by a <b>negative</b> → flip the sign." data-id="× atau ÷ dengan bilangan <b>negatif</b> → balik tandanya.">× or ÷ by a <b>negative</b> → flip the sign.</li>
+          <li data-en="+ or − never flips anything." data-id="+ atau − tidak pernah membalik apa pun.">+ or − never flips anything.</li>
+          <li data-en="<b>&lt; &gt;</b> open circle · <b>≤ ≥</b> filled circle." data-id="<b>&lt; &gt;</b> lingkaran terbuka · <b>≤ ≥</b> lingkaran penuh.">&lt; &gt; open circle · ≤ ≥ filled circle.</li>
+        </ul>
+      </div>
+      <div class="cheat">
+        <h4 data-en="Word problems" data-id="Soal cerita">Word problems</h4>
+        <ul>
+          <li data-en="Name the unknown first: &lsquo;let x = …&rsquo;" data-id="Namai dulu yang dicari: &lsquo;misal x = …&rsquo;">Name the unknown first: &lsquo;let x = …&rsquo;</li>
+          <li data-en="&lsquo;at least&rsquo; → <b>≥</b> · &lsquo;at most&rsquo; → <b>≤</b>" data-id="&lsquo;paling sedikit&rsquo; → <b>≥</b> · &lsquo;paling banyak&rsquo; → <b>≤</b>">&lsquo;at least&rsquo; → ≥ · &lsquo;at most&rsquo; → ≤</li>
+          <li data-en="Fixed cost + (rate × amount) is the usual shape." data-id="Biaya tetap + (tarif × banyaknya) adalah pola yang biasa.">Fixed cost + (rate × amount) is the usual shape.</li>
+          <li data-en="Answer in the words of the question, with units." data-id="Jawab dengan kalimat soalnya, lengkap dengan satuan.">Answer in the words of the question, with units.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 20 · REFLECTION ========== -->
+<section class="slide" id="slide-20">
+  <div class="slide-inner center">
+    <span class="eyebrow" data-en="Before we close" data-id="Sebelum kita tutup">Before we close</span>
+    <h2 class="section-title" data-en="Three things worth carrying home" data-id="Tiga hal yang layak dibawa pulang">Three things worth carrying home</h2>
+    <div class="reflect-grid">
+      <div class="reflect-card"><div class="num">01</div><p data-en="Whatever you do to one side, do to the other. Balance is not optional — in algebra or anywhere else." data-id="Apa pun yang kamu lakukan pada satu ruas, lakukan pada ruas lainnya. Keseimbangan bukan pilihan — baik dalam aljabar maupun dalam hidup.">Whatever you do to one side, do to the other. Balance is not optional — in algebra or anywhere else.</p></div>
+      <div class="reflect-card"><div class="num">02</div><p data-en="One forgotten sign changes the whole answer. Small details carry real weight." data-id="Satu tanda yang terlupa mengubah seluruh jawaban. Hal kecil punya bobot yang nyata.">One forgotten sign changes the whole answer. Small details carry real weight.</p></div>
+      <div class="reflect-card"><div class="num">03</div><p data-en="Checking your work takes thirty seconds and turns a guess into certainty." data-id="Memeriksa pekerjaan hanya butuh tiga puluh detik dan mengubah tebakan menjadi kepastian.">Checking your work takes thirty seconds and turns a guess into certainty.</p></div>
+    </div>
+    <p class="lede" style="margin-top:24px;" data-en="Which of the four forms felt balanced today — and which one still feels a little tilted?"
+       data-id="Bentuk mana dari keempatnya yang terasa seimbang hari ini — dan mana yang masih terasa sedikit miring?">Which of the four forms felt balanced today — and which one still feels a little tilted?</p>
+  </div>
+</section>
+
+<!-- ========== 21 · CLOSING ========== -->
+<section class="slide" id="slide-21">
+  <div class="slide-inner center">
+    <h2 class="section-title reveal d1">Alhamdulillah</h2>
+    <p class="lede reveal d2" data-en="Thank you for keeping today's learning balanced and careful." data-id="Terima kasih telah menjaga pembelajaran hari ini tetap seimbang dan cermat.">Thank you for keeping today's learning balanced and careful.</p>
+    <div class="dua reveal d3">رَبِّ زِدْنِي عِلْمًا</div>
+    <p class="lede small reveal d4" data-en="&ldquo;My Lord, increase me in knowledge.&rdquo; — Q.S. Ṭāhā : 114" data-id="&ldquo;Ya Tuhanku, tambahkanlah ilmu kepadaku.&rdquo; — Q.S. Ṭāhā : 114">&ldquo;My Lord, increase me in knowledge.&rdquo; — Q.S. Ṭāhā : 114</p>
+    <div class="chip-row reveal d5">
+      <span class="chip c3" data-en="Next: linear equation word problems" data-id="Berikutnya: soal cerita persamaan linear">Next: linear equation word problems</span>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="bottom-bar">
+  <button class="ctrl-btn" onclick="prevSlide()" aria-label="Previous slide">
+    <svg viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <span id="slide-count">1 / 21</span>
+  <button class="ctrl-btn" onclick="nextSlide()" aria-label="Next slide">
+    <svg viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+</div>
+
+<script>
+/* =============== LANGUAGE =============== */
+let LANG = 'en';
+function applyLang(){
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    const t = el.dataset[LANG];
+    if(t) el.innerHTML = t;
+  });
+  document.getElementById('lang-btn').textContent = LANG === 'en' ? 'EN / ID' : 'ID / EN';
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'id';
+  sortRender(); trainerRender(); quizRender(); nlUpdate(document.getElementById('nlSlider').value);
+  kUpdate(document.getElementById('kSlider').value);
+  scaleRefreshNote();
+}
+function toggleLang(){ LANG = LANG === 'en' ? 'id' : 'en'; applyLang(); }
+function L(en,id){ return LANG === 'en' ? en : id; }
+
+/* =============== DECK NAVIGATION =============== */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const total = slides.length;
+let current = 0;
+
+const dotsWrap = document.getElementById('nav-dots');
+slides.forEach((s,i)=>{
+  const d = document.createElement('button');
+  d.className = 'dot' + (i===0 ? ' active' : '');
+  d.setAttribute('aria-label','Slide '+(i+1));
+  d.onclick = ()=> goTo(i);
+  dotsWrap.appendChild(d);
+});
+
+function render(){
+  slides.forEach((s,i)=>{
+    s.classList.toggle('active', i===current);
+    if(i===current) s.scrollTop = 0;
+  });
+  document.querySelectorAll('.dot').forEach((d,i)=> d.classList.toggle('active', i===current));
+  document.getElementById('slide-count').textContent = (current+1)+' / '+total;
+  document.getElementById('progress-bar').style.width = ((current+1)/total*100)+'%';
+}
+function goTo(i){ current = Math.max(0, Math.min(total-1, i)); render(); }
+function nextSlide(){ goTo(current+1); }
+function prevSlide(){ goTo(current-1); }
+
+document.addEventListener('keydown', e=>{
+  const tag = (e.target.tagName || '').toLowerCase();
+  if(tag === 'input' || tag === 'textarea') return;
+  if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); nextSlide(); }
+  else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prevSlide(); }
+  else if(e.key === 'f' || e.key === 'F') toggleFullscreen();
+  else if(e.key === 'Home') goTo(0);
+  else if(e.key === 'End') goTo(total-1);
+});
+
+let touchStartX = 0, touchStartY = 0;
+document.addEventListener('touchstart', e=>{
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, {passive:true});
+document.addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+  if(Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)) return;
+  if(dx > 0) prevSlide(); else nextSlide();
+}, {passive:true});
+
+function toggleFullscreen(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+
+/* =============== SLIDE 5 · LINEAR SORTER =============== */
+const sortItems = [
+  {expr:'3x + 5 = 11',  linear:true,  en:'Linear — x is only to the power 1.',            id:'Linear — x hanya berpangkat 1.'},
+  {expr:'x² − 4 = 0',   linear:false, en:'Not linear — x is squared.',                    id:'Bukan linear — x dikuadratkan.'},
+  {expr:'x/2 + 1 = 7',  linear:true,  en:'Linear — dividing x by a number is fine.',      id:'Linear — membagi x dengan bilangan tidak masalah.'},
+  {expr:'2/x = 8',      linear:false, en:'Not linear — x sits in the denominator.',       id:'Bukan linear — x berada di penyebut.'},
+  {expr:'4(x − 1) = 2x',linear:true,  en:'Linear — open the bracket and x is still ^1.',  id:'Linear — buka kurungnya, x tetap berpangkat 1.'},
+  {expr:'√x + 3 = 5',   linear:false, en:'Not linear — x is under a square root.',        id:'Bukan linear — x berada di dalam akar.'}
+];
+let sortState = sortItems.map(()=> null);
+
+function sortRender(){
+  const grid = document.getElementById('sortGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  sortItems.forEach((it,i)=>{
+    const st = sortState[i];
+    const div = document.createElement('div');
+    div.className = 'sort-item' + (st === null ? '' : (st ? ' ok done' : ' no done'));
+    div.innerHTML = `<span class="expr">${it.expr}</span>
+      <span class="pick">
+        <button onclick="sortPick(${i},true)">${L('Linear','Linear')}</button>
+        <button onclick="sortPick(${i},false)">${L('Not linear','Bukan linear')}</button>
+      </span>
+      <span class="reason">${st === null ? '' : (st ? '✓ ' : '✗ ') + L(it.en, it.id)}</span>`;
+    grid.appendChild(div);
+  });
+  const done = sortState.filter(s=> s !== null).length;
+  const right = sortState.filter(s=> s === true).length;
+  document.getElementById('sortScore').textContent = right + ' / ' + sortItems.length +
+    (done === sortItems.length ? L('  · all answered','  · semua terjawab') : '');
+}
+function sortPick(i, guess){
+  if(sortState[i] !== null) return;
+  sortState[i] = (guess === sortItems[i].linear);
+  sortRender();
+}
+function sortReset(){ sortState = sortItems.map(()=> null); sortRender(); }
+
+/* =============== SLIDE 6 · BALANCE SCALE =============== */
+const scaleSteps = [
+  {eq:'3x + 4 = 19', left:'3x + 4', right:'19',
+   en:'Both pans are equal. Press the button to take 4 away from each side at the same time.',
+   id:'Kedua piring seimbang. Tekan tombol untuk mengambil 4 dari kedua ruas secara bersamaan.'},
+  {eq:'3x = 15', left:'3x', right:'15',
+   en:'4 left both pans together, so the scale never tipped. Now three equal groups of x sit against 15.',
+   id:'4 keluar dari kedua piring bersamaan, jadi timbangan tidak pernah miring. Kini tiga kelompok x yang sama menghadapi 15.'},
+  {eq:'x = 5', left:'x', right:'5',
+   en:'Each pan was split into 3 equal parts. One x balances 5 — that is the solution.',
+   id:'Setiap piring dibagi menjadi 3 bagian sama besar. Satu x seimbang dengan 5 — itulah penyelesaiannya.'}
+];
+let scaleIdx = 0;
+function scaleRefreshNote(){
+  const n = document.getElementById('simNote');
+  if(n) n.textContent = L(scaleSteps[scaleIdx].en, scaleSteps[scaleIdx].id);
+}
+function scalePaint(){
+  const s = scaleSteps[scaleIdx];
+  document.getElementById('simEq').textContent = s.eq;
+  document.getElementById('panLtext').textContent = s.left;
+  document.getElementById('panRtext').textContent = s.right;
+  scaleRefreshNote();
+  document.getElementById('simBtn').disabled = (scaleIdx >= scaleSteps.length - 1);
+}
+function scaleStep(){
+  if(scaleIdx >= scaleSteps.length - 1) return;
+  const beam = document.getElementById('beamSim');
+  beam.style.transform = 'rotate(-2.2deg)';
+  setTimeout(()=>{
+    scaleIdx++;
+    scalePaint();
+    beam.style.transform = 'rotate(2.2deg)';
+    setTimeout(()=>{ beam.style.transform = 'rotate(0deg)'; }, 300);
+  }, 300);
+}
+function scaleReset(){ scaleIdx = 0; document.getElementById('beamSim').style.transform = 'rotate(0deg)'; scalePaint(); }
+
+/* =============== SLIDE 12 · SOLVER TRAINER =============== */
+const trainerSteps = [
+  {eq:'5x − 3 = 2x + 12', next:'3x − 3 = 12', trail:'− 2x',
+   opts:[
+    {t:'− 2x', ok:true,  en:'Yes. Take the smaller x term off both sides so every x sits on the left.', id:'Ya. Buang suku x yang lebih kecil dari kedua ruas agar semua x berkumpul di kiri.'},
+    {t:'+ 3',  ok:false, en:'Allowed, but not useful yet — x is still on both sides. Clear the x terms first.', id:'Boleh, tapi belum berguna — x masih ada di kedua ruas. Bereskan suku x lebih dulu.'},
+    {t:'÷ 5',  ok:false, en:'That turns every term into a fraction. Legal, but much harder to finish.', id:'Itu mengubah semua suku menjadi pecahan. Sah, tetapi jauh lebih sulit diselesaikan.'},
+    {t:'− 12', ok:false, en:'This moves a number, but the two x terms are still apart. Deal with them first.', id:'Ini memindahkan angka, tetapi kedua suku x masih terpisah. Tangani itu dulu.'}
+   ]},
+  {eq:'3x − 3 = 12', next:'3x = 15', trail:'+ 3',
+   opts:[
+    {t:'+ 3',  ok:true,  en:'Correct. Undo the − 3 so the x term stands alone.', id:'Benar. Batalkan − 3 agar suku x berdiri sendiri.'},
+    {t:'− 3',  ok:false, en:'That makes it worse: 3x − 6 = 9. You need to add, not subtract.', id:'Itu justru memperburuk: 3x − 6 = 9. Kamu perlu menambah, bukan mengurangi.'},
+    {t:'÷ 3',  ok:false, en:'Not yet — the − 3 must go first, or you get x − 1 = 4 with an extra step.', id:'Belum — hilangkan − 3 dulu, atau kamu dapat x − 1 = 4 dan butuh langkah tambahan.'},
+    {t:'× 3',  ok:false, en:'This gives 9x − 9 = 36 — bigger numbers, same problem.', id:'Ini menghasilkan 9x − 9 = 36 — angkanya makin besar, masalahnya sama.'}
+   ]},
+  {eq:'3x = 15', next:'x = 5', trail:'÷ 3',
+   opts:[
+    {t:'÷ 3',  ok:true,  en:'That is it. x = 5. Check: 5(5) − 3 = 22 and 2(5) + 12 = 22. ✓', id:'Itu dia. x = 5. Cek: 5(5) − 3 = 22 dan 2(5) + 12 = 22. ✓'},
+    {t:'× 3',  ok:false, en:'That gives 9x = 45 — the opposite of what you want.', id:'Itu menghasilkan 9x = 45 — kebalikan dari yang kamu inginkan.'},
+    {t:'− 3',  ok:false, en:'3x − 3 = 12 sends you backwards. Here 3 multiplies x, so divide.', id:'3x − 3 = 12 membuatmu mundur. Di sini 3 mengalikan x, jadi bagilah.'},
+    {t:'− 15', ok:false, en:'3x − 15 = 0 is still true, but x is no longer alone.', id:'3x − 15 = 0 memang tetap benar, tetapi x belum sendirian.'}
+   ]}
+];
+let tIdx = 0, tTrail = [], tLocked = false;
+
+function trainerRender(){
+  const eqEl = document.getElementById('trainerEq');
+  if(!eqEl) return;
+  const trailEl = document.getElementById('trainerTrail');
+  const optsEl = document.getElementById('trainerOpts');
+  const fbEl = document.getElementById('trainerFb');
+  trailEl.innerHTML = tTrail.map(t=> `<span class="trail-chip">${t}</span>`).join('');
+  if(tIdx >= trainerSteps.length){
+    eqEl.textContent = 'x = 5';
+    optsEl.innerHTML = '';
+    fbEl.innerHTML = `<span style="color:var(--green-deep)">${L('Solved. Always finish by checking: 5(5) − 3 = 22 and 2(5) + 12 = 22. ✓','Selesai. Selalu akhiri dengan mengecek: 5(5) − 3 = 22 dan 2(5) + 12 = 22. ✓')}</span>`;
+    return;
+  }
+  const step = trainerSteps[tIdx];
+  eqEl.textContent = step.eq;
+  optsEl.innerHTML = step.opts.map((o,i)=>
+    `<button class="t-opt" onclick="trainerPick(${i})">${o.t} ${L('on both sides','di kedua ruas')}</button>`).join('');
+  fbEl.innerHTML = `<span style="color:var(--ink-soft)">${L('Which operation gets x closer to being alone?','Operasi mana yang membuat x makin dekat berdiri sendiri?')}</span>`;
+}
+function trainerPick(i){
+  if(tLocked) return;
+  const step = trainerSteps[tIdx];
+  const opt = step.opts[i];
+  const btns = document.querySelectorAll('#trainerOpts .t-opt');
+  const fbEl = document.getElementById('trainerFb');
+  if(opt.ok){
+    tLocked = true;
+    btns[i].classList.add('ok');
+    fbEl.innerHTML = `<span style="color:var(--green-deep)">✓ ${L(opt.en, opt.id)}</span>`;
+    tTrail.push(step.trail);
+    setTimeout(()=>{
+      tIdx++; tLocked = false;
+      trainerRender();
+      const eqEl = document.getElementById('trainerEq');
+      eqEl.classList.remove('pulse'); void eqEl.offsetWidth; eqEl.classList.add('pulse');
+    }, 1500);
+  } else {
+    btns[i].classList.add('no');
+    fbEl.innerHTML = `<span style="color:var(--coral-ink)">✗ ${L(opt.en, opt.id)}</span>`;
+  }
+}
+function trainerReset(){ tIdx = 0; tTrail = []; tLocked = false; trainerRender(); }
+
+/* =============== SLIDE 13 · k SLIDER =============== */
+function kUpdate(v){
+  const k = parseInt(v);
+  const valEl = document.getElementById('kVal');
+  const res = document.getElementById('kRes');
+  if(!res) return;
+  valEl.textContent = k;
+  if(k === 4){
+    res.className = 'kres none';
+    res.textContent = L('0 · x = 4  →  impossible  →  NO SOLUTION','0 · x = 4  →  mustahil  →  TIDAK ADA PENYELESAIAN');
+  } else {
+    const x = 4 / (k - 4);
+    const shown = Number.isInteger(x) ? x : x.toFixed(2);
+    res.className = 'kres one';
+    res.textContent = `x = 4 / (${k} − 4) = ${shown}  →  ` + L('exactly one solution','tepat satu penyelesaian');
+  }
+}
+
+/* =============== SLIDE 16 · NUMBER LINE =============== */
+const NL_MIN = -4, NL_MAX = 12, NL_X0 = 30, NL_SPAN = 500;
+function nlXfor(v){ return NL_X0 + (v - NL_MIN) * (NL_SPAN / (NL_MAX - NL_MIN)); }
+
+(function buildTicks(){
+  const g = document.getElementById('nlTicks');
+  if(!g) return;
+  for(let v = NL_MIN; v <= NL_MAX; v++){
+    const x = nlXfor(v);
+    const tick = document.createElementNS('http://www.w3.org/2000/svg','line');
+    tick.setAttribute('x1', x); tick.setAttribute('x2', x);
+    tick.setAttribute('y1', 53); tick.setAttribute('y2', 63);
+    tick.setAttribute('stroke', '#B7AE8C'); tick.setAttribute('stroke-width', '1.5');
+    g.appendChild(tick);
+    if(v % 2 === 0){
+      const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+      txt.setAttribute('x', x); txt.setAttribute('y', 84);
+      txt.setAttribute('text-anchor','middle'); txt.setAttribute('font-family','JetBrains Mono');
+      txt.setAttribute('font-size','11'); txt.setAttribute('fill','#4A655E');
+      txt.textContent = v;
+      g.appendChild(txt);
+    }
+  }
+  // solution set of x − 2 ≥ 3  is  x ≥ 5
+  const bx = nlXfor(5);
+  document.getElementById('nlRay').setAttribute('x1', bx);
+  document.getElementById('nlBoundary').setAttribute('cx', bx);
+  const lab = document.createElementNS('http://www.w3.org/2000/svg','text');
+  lab.setAttribute('x', bx); lab.setAttribute('y', 34);
+  lab.setAttribute('text-anchor','middle'); lab.setAttribute('font-family','JetBrains Mono');
+  lab.setAttribute('font-size','13'); lab.setAttribute('font-weight','700'); lab.setAttribute('fill','#0B5D4F');
+  lab.textContent = 'x ≥ 5';
+  g.appendChild(lab);
+})();
+
+function nlUpdate(v){
+  v = parseInt(v);
+  const valEl = document.getElementById('nlVal');
+  if(!valEl) return;
+  valEl.textContent = v;
+  const pt = document.getElementById('nlPoint');
+  pt.setAttribute('cx', nlXfor(v));
+  const pass = (v - 2) >= 3;
+  const badge = document.getElementById('nlBadge');
+  badge.textContent = 'x − 2 ≥ 3 → ' + (pass ? L('true','benar') : L('false','salah'));
+  badge.className = 'nl-badge ' + (pass ? 'true' : 'false');
+  pt.setAttribute('fill', pass ? '#12836D' : '#E45A3F');
+  pt.setAttribute('stroke', pass ? '#0B5D4F' : '#A83A24');
+}
+
+/* =============== SLIDE 18 · QUIZ =============== */
+const quizData = [
+  {q:'4x − 5 = 11', opts:['x = 3','x = 4','x = 5','x = 16'], correct:1,
+   en:'Add 5: 4x = 16. Divide by 4: x = 4.', id:'Tambah 5: 4x = 16. Bagi 4: x = 4.'},
+  {q:'2(x + 3) = 14', opts:['x = 4','x = 8','x = 5','x = 11'], correct:0,
+   en:'Open the bracket: 2x + 6 = 14, so 2x = 8 and x = 4.', id:'Buka kurung: 2x + 6 = 14, jadi 2x = 8 dan x = 4.'},
+  {q:'x/4 + 1 = 6', opts:['x = 5','x = 7','x = 20','x = 24'], correct:2,
+   en:'Subtract 1: x/4 = 5. Multiply by 4: x = 20.', id:'Kurangi 1: x/4 = 5. Kalikan 4: x = 20.'},
+  {q:'6x + 2 = 2x + 18', opts:['x = 2','x = 4','x = 16','x = 5'], correct:1,
+   en:'Subtract 2x and 2: 4x = 16, so x = 4.', id:'Kurangi 2x dan 2: 4x = 16, jadi x = 4.'},
+  {q:'−3x > 12', opts:['x > −4','x < −4','x > 4','x < 4'], correct:1,
+   en:'Divide by −3 and flip the sign: x < −4.', id:'Bagi dengan −3 dan balik tandanya: x < −4.'},
+  {q:'5 − 2x ≤ 11', opts:['x ≤ −3','x ≥ −3','x ≤ 3','x ≥ 3'], correct:1,
+   en:'Subtract 5: −2x ≤ 6. Divide by −2 and flip: x ≥ −3.', id:'Kurangi 5: −2x ≤ 6. Bagi dengan −2 dan balik: x ≥ −3.'},
+  {q:'2x + 7 = 2x + 7', opts:['x = 0','x = 7','no solution','infinitely many'], correct:3,
+   en:'Both sides are identical, so every real number works.', id:'Kedua ruas identik, jadi setiap bilangan real memenuhi.'},
+  {q:'kx + 3 = 6x + 8 has no solution when…', opts:['k = 0','k = 3','k = 6','k = 8'], correct:2,
+   en:'With k = 6 the x terms cancel and 3 = 8 is left — impossible.', id:'Dengan k = 6 suku x saling menghapus dan tersisa 3 = 8 — mustahil.'}
+];
+let quizIdx = 0, quizScore = 0, quizAnswered = false, confettiFired = false;
+
+function quizRenderProgress(){
+  const wrap = document.getElementById('quizProgress');
+  wrap.innerHTML = '';
+  quizData.forEach((_,i)=>{
+    const s = document.createElement('span');
+    if(i < quizIdx) s.classList.add('done');
+    else if(i === quizIdx) s.classList.add('now');
+    wrap.appendChild(s);
+  });
+}
+function quizRender(){
+  const area = document.getElementById('quizArea');
+  if(!area) return;
+  quizRenderProgress();
+  document.getElementById('quizScore').textContent = quizScore + ' / ' + quizData.length;
+  if(quizIdx >= quizData.length){
+    const msg = quizScore === quizData.length
+      ? L('Perfectly balanced. MashaAllah!','Seimbang sempurna. MasyaAllah!')
+      : quizScore >= 6 ? L('Strong work — nearly there.','Kerja bagus — tinggal sedikit lagi.')
+      : quizScore >= 4 ? L('A solid start. Review the flip rule and the special cases.','Awal yang baik. Ulangi aturan balik tanda dan kasus khusus.')
+      : L('Worth another pass through slides 6 to 13.','Layak diulang dari slide 6 sampai 13.');
+    area.innerHTML = `<div class="quiz-final">
+      <div class="score-big">${quizScore} / ${quizData.length}</div>
+      <p class="lede" style="margin:10px auto 18px;">${msg}</p>
+      <button class="btn" onclick="quizRestart()">${L('Try again','Coba lagi')}</button>
+    </div>`;
+    if(quizScore === quizData.length && !confettiFired){ confettiFired = true; launchConfetti(); }
+    return;
+  }
+  quizAnswered = false;
+  const item = quizData[quizIdx];
+  area.innerHTML = `
+    <div class="quiz-q">${quizIdx+1}. ${L('Solve','Selesaikan')}: <span class="qmono">${item.q}</span></div>
+    <div class="quiz-options">
+      ${item.opts.map((o,i)=> `<button class="quiz-opt" onclick="quizAnswer(${i})">${o}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>`;
+}
+function quizAnswer(i){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const item = quizData[quizIdx];
+  document.querySelectorAll('.quiz-opt').forEach((el,idx)=>{
+    el.classList.add('disabled');
+    if(idx === item.correct) el.classList.add('correct');
+    else if(idx === i) el.classList.add('wrong');
+  });
+  if(i === item.correct) quizScore++;
+  document.getElementById('quizScore').textContent = quizScore + ' / ' + quizData.length;
+  const head = i === item.correct
+    ? `<span style="color:var(--green-deep)">✓ ${L('Correct.','Benar.')}</span>`
+    : `<span style="color:var(--coral-ink)">✗ ${L('Not quite.','Belum tepat.')}</span>`;
+  document.getElementById('quizFeedback').innerHTML =
+    `${head} <span style="color:var(--ink-soft); font-weight:500;">${L(item.en, item.id)}</span>
+     <div style="margin-top:12px;"><button class="btn" onclick="quizNext()">${
+       quizIdx === quizData.length-1 ? L('See results','Lihat hasil') : L('Next question','Soal berikutnya')}</button></div>`;
+}
+function quizNext(){ quizIdx++; quizRender(); }
+function quizRestart(){ quizIdx = 0; quizScore = 0; confettiFired = false; quizRender(); }
+
+function launchConfetti(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#FFC93C','#E45A3F','#3AAFA9','#0B5D4F','#E39400'];
+  for(let i=0;i<70;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.width = c.style.height = (5 + Math.random()*6) + 'px';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animation = `confettiFall ${2 + Math.random()*1.6}s linear forwards`;
+    c.style.animationDelay = (Math.random()*0.6) + 's';
+    document.body.appendChild(c);
+    setTimeout(()=> c.remove(), 4400);
+  }
+}
+
+/* =============== BOOT =============== */
+render();
+sortRender();
+scalePaint();
+trainerRender();
+kUpdate(1);
+nlUpdate(0);
+quizRender();
+</script>
+</body>
+</html>
